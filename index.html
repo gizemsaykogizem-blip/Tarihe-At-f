@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tarihe Atıf — Tarih Tekerrürden İbarettir</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-desk: #221712;
+      --cream: #F6F1E7;
+      --cream-light: #FCF9F2;
+      --cream-dark: #EAE0CE;
+      --parchment: #EFE5D3;
+      --brown-900: #241711;
+      --brown-800: #3A261D;
+      --brown-600: #5E4335;
+      --brown-400: #8B6F5C;
+      --gold: #B08427;
+      --gold-bright: #C89B3C;
+      --gold-dark: #856114;
+      --gold-soft: rgba(176, 132, 39, 0.14);
+      --green-verified: #26533D;
+      --green-soft: #E5EFE9;
+      --amber-rumor: #9B4323;
+      --amber-soft: #F9E9E2;
+      --border-hairline: rgba(94, 67, 53, 0.22);
+      --shadow-card: 0 4px 16px rgba(36, 23, 17, 0.06);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-serif: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+      --font-editorial: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-desk);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(176, 132, 39, 0.12), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(94, 67, 53, 0.25), transparent 50%);
+      color: var(--brown-900);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(rgba(94, 67, 53, 0.04) 1px, transparent 0),
+        linear-gradient(180deg, rgba(252, 249, 242, 0.85) 0%, rgba(246, 241, 231, 1) 100%);
+      background-size: 20px 20px, 100% 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.55);
+      border-left: 1px solid rgba(176, 132, 39, 0.25);
+      border-right: 1px solid rgba(176, 132, 39, 0.25);
+    }
+
+    @media (max-width: 460px) {
+      .app-shell { max-width: 100%; border: none; box-shadow: none; }
+    }
+
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 241, 231, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--brown-800);
+      padding: 10px 16px 12px;
+    }
+
+    .masthead::after {
+      content: "";
+      display: block;
+      position: absolute;
+      left: 0; right: 0; bottom: 3px;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.7;
+    }
+
+    .masthead-top-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--brown-600);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-weight: 600;
+      gap: 6px;
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-hairline);
+      background: var(--cream-light);
+      color: var(--brown-800);
+      white-space: nowrap;
+    }
+
+    .role-pill.editor-active {
+      background: var(--brown-900);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+    }
+
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand-left { display: flex; align-items: center; gap: 11px; }
+
+    .logo-wrap {
+      width: 48px; height: 48px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--cream-light) 55%, var(--parchment) 100%);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 2px 8px rgba(133, 97, 20, 0.2);
+    }
+
+    .brand-text h1 {
+      margin: 0; font-family: var(--font-serif); font-size: 23px; font-weight: 800;
+      letter-spacing: -0.01em; color: var(--brown-900); line-height: 1.05;
+    }
+
+    .brand-slogan {
+      margin: 3px 0 0; font-family: var(--font-editorial); font-style: italic;
+      font-size: 13px; color: var(--gold-dark); font-weight: 600;
+    }
+
+    .main-content { flex: 1; padding: 16px 16px 96px; overflow-y: auto; }
+    .view-section { display: none; animation: fadeSlide 0.25s ease-out; }
+    .view-section.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .status-strip.offline {
+      background: var(--amber-soft);
+      color: var(--amber-rumor);
+      border-color: rgba(155, 67, 35, 0.35);
+    }
+
+    .status-strip.online {
+      background: var(--green-soft);
+      color: var(--green-verified);
+      border-color: rgba(38, 83, 61, 0.35);
+    }
+
+    .today-banner {
+      background: linear-gradient(135deg, var(--brown-900) 0%, var(--brown-800) 100%);
+      color: var(--cream-light); border-radius: var(--radius-lg); padding: 16px;
+      margin-bottom: 18px; position: relative; overflow: hidden;
+      border: 1px solid var(--gold); box-shadow: 0 8px 20px rgba(36, 23, 17, 0.18);
+    }
+
+    .today-banner::before {
+      content: ""; position: absolute; inset: 5px;
+      border: 1px dashed rgba(200, 155, 60, 0.35); border-radius: 11px; pointer-events: none;
+    }
+
+    .today-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em;
+      color: var(--gold-bright); font-weight: 700; margin-bottom: 4px;
+    }
+
+    .today-date-title { font-family: var(--font-serif); font-size: 22px; font-weight: 700; margin: 0 0 6px; color: #FFFDF8; }
+    .today-sub { font-size: 12px; color: var(--cream-dark); margin: 0; line-height: 1.45; }
+
+    .filter-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border-hairline); background: var(--cream-light); color: var(--brown-600);
+      cursor: pointer; transition: all 0.2s;
+    }
+
+    .chip.active { background: var(--brown-900); color: var(--gold-bright); border-color: var(--gold); }
+
+    .section-header {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin: 22px 0 12px; padding-bottom: 6px; border-bottom: 1.5px solid var(--brown-800); position: relative;
+    }
+
+    .section-header::after {
+      content: ""; position: absolute; left: 0; bottom: 2px; width: 56px; height: 2px; background: var(--gold);
+    }
+
+    .section-title {
+      font-family: var(--font-serif); font-size: 19px; font-weight: 700; color: var(--brown-900);
+      margin: 0; display: flex; align-items: center; gap: 7px;
+    }
+
+    .section-link {
+      font-size: 11px; font-weight: 700; color: var(--gold-dark); text-transform: uppercase;
+      letter-spacing: 0.06em; background: none; border: none; cursor: pointer; padding: 4px 0;
+    }
+
+    .card {
+      background: var(--cream-light); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg);
+      padding: 14px; margin-bottom: 14px; box-shadow: var(--shadow-card); position: relative;
+    }
+
+    .card-newspaper {
+      background: var(--parchment); border: 1.5px solid var(--brown-600);
+      box-shadow: 4px 4px 0 rgba(94, 67, 53, 0.14); border-radius: 6px;
+    }
+
+    .card-gossip {
+      background: linear-gradient(180deg, #FCF8F0 0%, #F7EBDD 100%);
+      border: 1px dashed var(--amber-rumor);
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 9px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+      border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+    }
+
+    .badge-year { background: var(--brown-900); color: var(--gold-bright); font-family: var(--font-serif); font-size: 11px; }
+    .badge-scope { background: var(--gold-soft); color: var(--gold-dark); border: 1px solid rgba(176, 132, 39, 0.3); }
+    .badge-demo { background: transparent; color: var(--brown-600); border: 1px dashed var(--brown-400); font-size: 9px; }
+    .badge-editor-pub { background: #E8F0FE; color: #1E429F; border: 1px solid #C3DDFD; font-size: 9px; }
+    .badge-verified { background: var(--green-soft); color: var(--green-verified); }
+    .badge-rumor { background: var(--amber-soft); color: var(--amber-rumor); }
+
+    .card-media {
+      width: 100%; height: 150px; border-radius: var(--radius-md); overflow: hidden;
+      margin-bottom: 11px; border: 1px solid var(--border-hairline); background: var(--cream-dark);
+    }
+    .card-media img, .card-media svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .card-title { font-family: var(--font-serif); font-size: 18px; font-weight: 700; line-height: 1.28; margin: 0 0 7px; color: var(--brown-900); }
+    .card-excerpt { font-size: 13.5px; line-height: 1.55; color: var(--brown-600); margin: 0 0 12px; }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 10px; border-top: 1px solid var(--border-hairline); gap: 8px;
+    }
+
+    .source-mini {
+      font-size: 11px; color: var(--brown-400); font-style: italic;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 65%;
+    }
+
+    .card-actions { display: flex; align-items: center; gap: 6px; }
+
+    .btn-icon {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-hairline);
+      background: var(--cream); color: var(--brown-600); display: inline-flex;
+      align-items: center; justify-content: center; cursor: pointer; font-size: 15px;
+    }
+    .btn-icon.fav-active { background: var(--gold-soft); color: var(--gold-dark); border-color: var(--gold); }
+
+    .btn-read {
+      padding: 6px 12px; border-radius: 999px; background: var(--brown-800);
+      color: var(--cream-light); border: none; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .quick-box {
+      background: var(--cream-light); border: 1px solid var(--gold); border-radius: var(--radius-md);
+      padding: 14px 12px; cursor: pointer; text-align: left; box-shadow: var(--shadow-card);
+    }
+    .quick-box-icon { font-size: 22px; margin-bottom: 6px; display: block; }
+    .quick-box h4 { margin: 0 0 3px; font-family: var(--font-serif); font-size: 15px; color: var(--brown-900); }
+    .quick-box p { margin: 0; font-size: 11.5px; color: var(--brown-600); line-height: 1.35; }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%; padding: 11px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border-hairline);
+      background: var(--cream-light); color: var(--brown-900); font-family: var(--font-sans); font-size: 14px; outline: none;
+    }
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+    .textarea-field { min-height: 100px; resize: vertical; line-height: 1.5; }
+    .form-group { margin-bottom: 13px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--brown-800); margin-bottom: 5px; }
+
+    .btn-primary {
+      width: 100%; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--gold-dark);
+      background: linear-gradient(135deg, var(--brown-900) 0%, var(--brown-800) 100%);
+      color: var(--gold-bright); font-family: var(--font-sans); font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%; padding: 11px 16px; border-radius: var(--radius-sm); border: 1px solid var(--brown-600);
+      background: var(--parchment); color: var(--brown-900); font-family: var(--font-sans);
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+
+    .btn-danger {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid #C94A38;
+      background: #FDECEA; color: #9E2A1B; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+
+    .quiz-progress { height: 7px; background: var(--cream-dark); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .quiz-progress-bar { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold-bright)); transition: width 0.3s ease; }
+
+    .quiz-option {
+      width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 9px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline); background: var(--cream-light); color: var(--brown-900);
+      font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; cursor: pointer;
+    }
+    .quiz-option.correct { background: var(--green-soft); border-color: var(--green-verified); color: var(--green-verified); font-weight: 700; }
+    .quiz-option.wrong { background: var(--amber-soft); border-color: var(--amber-rumor); color: var(--amber-rumor); }
+
+    .quiz-explanation {
+      background: var(--parchment); border-left: 3px solid var(--gold); padding: 12px;
+      border-radius: 6px; margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--brown-800);
+    }
+
+    .lock-box {
+      text-align: center; background: var(--cream-light); border: 1.5px solid var(--gold);
+      border-radius: var(--radius-lg); padding: 22px 16px; box-shadow: var(--shadow-card);
+    }
+
+    .security-notice-box {
+      background: var(--parchment); border: 1px dashed var(--amber-rumor); border-radius: var(--radius-sm);
+      padding: 11px 12px; margin: 12px 0; font-size: 12px; color: var(--brown-800); text-align: left; line-height: 1.5;
+    }
+
+    .editor-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .stat-box { background: var(--cream-light); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 10px 8px; text-align: center; }
+    .stat-num { font-family: var(--font-serif); font-size: 20px; font-weight: 800; color: var(--brown-900); display: block; }
+    .stat-lbl { font-size: 10px; color: var(--brown-600); font-weight: 600; text-transform: uppercase; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 440px; background: rgba(36, 23, 17, 0.98);
+      border-top: 1.5px solid var(--gold); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px; z-index: 45; backdrop-filter: blur(8px);
+    }
+
+    .nav-btn {
+      background: none; border: none; color: var(--cream-dark); opacity: 0.7;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 600; cursor: pointer; padding: 4px 2px;
+    }
+    .nav-btn .nav-icon { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--gold-bright); opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 12, 8, 0.72); z-index: 60;
+      display: none; justify-content: center; align-items: flex-end; backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%; max-width: 440px; max-height: 92vh; background: var(--cream);
+      border-top-left-radius: 22px; border-top-right-radius: 22px; border-top: 2px solid var(--gold);
+      overflow-y: auto; padding: 16px 18px 34px;
+    }
+
+    .modal-handle-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .btn-close {
+      background: var(--parchment); border: 1px solid var(--border-hairline); color: var(--brown-900);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .article-body { font-family: var(--font-editorial); font-size: 18px; line-height: 1.68; color: var(--brown-900); margin: 14px 0; }
+    .article-body p:first-of-type::first-letter {
+      font-family: var(--font-serif); font-size: 46px; float: left; line-height: 0.85;
+      padding-right: 8px; padding-top: 4px; color: var(--gold-dark); font-weight: 800;
+    }
+
+    .verification-callout { padding: 11px 13px; border-radius: var(--radius-sm); font-size: 12.5px; line-height: 1.45; margin: 12px 0; }
+    .verification-callout.verified { background: var(--green-soft); border-left: 3px solid var(--green-verified); color: var(--green-verified); }
+    .verification-callout.rumor { background: var(--amber-soft); border-left: 3px solid var(--amber-rumor); color: var(--amber-rumor); }
+
+    .sources-box { background: var(--parchment); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 12px 14px; margin-top: 16px; }
+    .sources-box h5 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--brown-800); }
+    .sources-box p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--brown-600); }
+
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: var(--brown-900); color: var(--gold-bright); border: 1px solid var(--gold);
+      padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; z-index: 90;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center; padding: 32px 18px; background: var(--cream-light);
+      border: 1px dashed var(--border-hairline); border-radius: var(--radius-lg); color: var(--brown-600);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="masthead-top-strip">
+      <span id="backendStatusMini">🔴 Firebase Bağlı Değil (Demo)</span>
+      <button id="headerRoleBadge" class="role-pill" onclick="switchTab('editor')">
+        👤 Okuyucu Modu
+      </button>
+    </div>
+    <div class="brand-row">
+      <div class="brand-left" onclick="switchTab('home')" style="cursor:pointer;">
+        <div class="logo-wrap" aria-label="Tarihe Atıf Antik Saat Logosu">
+          <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="10" r="4" stroke="#856114" stroke-width="2.2"/>
+            <rect x="29" y="13" width="6" height="4" rx="1" fill="#B08427"/>
+            <circle cx="32" cy="36" r="21" fill="#FCF9F2" stroke="#3A261D" stroke-width="2.4"/>
+            <circle cx="32" cy="36" r="17.5" stroke="#B08427" stroke-width="1.2" stroke-dasharray="2 2"/>
+            <line x1="32" y1="20" x2="32" y2="23.5" stroke="#3A261D" stroke-width="2"/>
+            <line x1="32" y1="48.5" x2="32" y2="52" stroke="#3A261D" stroke-width="2"/>
+            <line x1="16" y1="36" x2="19.5" y2="36" stroke="#3A261D" stroke-width="2"/>
+            <line x1="44.5" y1="36" x2="48" y2="36" stroke="#3A261D" stroke-width="2"/>
+            <line x1="32" y1="36" x2="32" y2="25" stroke="#3A261D" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="32" y1="36" x2="40" y2="31" stroke="#B08427" stroke-width="2" stroke-linecap="round"/>
+            <path d="M27 42 L32 36 L37 42 L32 45 Z" fill="#B08427" opacity="0.85"/>
+            <circle cx="32" cy="36" r="2.2" fill="#3A261D"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Tarihe Atıf</h1>
+          <p class="brand-slogan">“Tarih tekerrürden ibarettir.”</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- 1. ANA SAYFA -->
+    <section id="view-home" class="view-section active">
+      <div id="homeBackendBanner" class="status-strip offline">
+        <span>🔴 Firebase bağlı değil — Yerel demo içerikleri gösteriliyor.</span>
+      </div>
+
+      <div class="today-banner">
+        <div class="today-label">BUGÜNÜN TARİHİ • GÜNLÜK BÜLTEN</div>
+        <h2 class="today-date-title" id="todayDateDisplay">Yükleniyor...</h2>
+        <p class="today-sub" id="todaySubDisplay">Türk ve dünya tarihinden belgeli olaylar, 100 yıl öncesinin gazete kupürleri ve tarihî anlatılar.</p>
+      </div>
+
+      <div class="filter-strip" id="homeScopeFilters">
+        <button class="chip active" onclick="setHomeScope('Tümü', this)">Tümü</button>
+        <button class="chip" onclick="setHomeScope('Türk Tarihi', this)">🇹🇷 Türk Tarihi</button>
+        <button class="chip" onclick="setHomeScope('Dünya Tarihi', this)">🌍 Dünya Tarihi</button>
+      </div>
+
+      <div class="section-header">
+        <h3 class="section-title">🕰️ Bugün Tarihte Ne Oldu?</h3>
+        <button class="section-link" onclick="openArchiveCategory('Bugün Tarihte')">Tümü →</button>
+      </div>
+      <div id="homeTodayList"></div>
+
+      <div class="section-header">
+        <h3 class="section-title">🗞️ 100 Yıl Önce Bugün</h3>
+        <button class="section-link" onclick="openArchiveCategory('100 Yıl Önce Bugün')">Arşiv →</button>
+      </div>
+      <div id="homeCenturyList"></div>
+
+      <div class="section-header">
+        <h3 class="section-title">📜 Tarihten Hikâyeler</h3>
+        <button class="section-link" onclick="openArchiveCategory('Tarihten Hikâyeler')">Tümü →</button>
+      </div>
+      <div id="homeStoriesList"></div>
+
+      <div class="section-header">
+        <h3 class="section-title">🕯️ Tarihin Dedikodusu</h3>
+        <button class="section-link" onclick="openArchiveCategory('Tarihin Dedikodusu')">Tümü →</button>
+      </div>
+      <div id="homeGossipList"></div>
+
+      <div class="quick-grid">
+        <button class="quick-box" onclick="switchTab('quiz')">
+          <span class="quick-box-icon">🧭</span>
+          <h4>Tarih Testi</h4>
+          <p>Bilgini ölç, kaynaklı açıklamalarla yeni bilgiler keşfet.</p>
+        </button>
+        <button class="quick-box" onclick="switchTab('favorites')">
+          <span class="quick-box-icon">🔖</span>
+          <h4>Favorilerim</h4>
+          <p id="homeFavCountText">Kaydettiğin tarihî yazılara hızlıca ulaş.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. ARŞİV & KEŞFET -->
+    <section id="view-archive" class="view-section">
+      <div class="section-header" style="margin-top: 4px;">
+        <h3 class="section-title">📚 Tarih Arşivi</h3>
+        <span style="font-size:11px; color:var(--brown-600);" id="archiveCountLabel">0 yazı</span>
+      </div>
+
+      <div class="form-group">
+        <input type="search" id="archiveSearchInput" class="input-field" placeholder="Başlık, yıl, kişi veya kaynak ara..." oninput="renderArchive()" />
+      </div>
+
+      <div class="filter-strip" id="archiveCatFilters">
+        <button class="chip active" onclick="setArchiveCategory('Tümü', this)">Tümü</button>
+        <button class="chip" onclick="setArchiveCategory('Bugün Tarihte', this)">Bugün Tarihte</button>
+        <button class="chip" onclick="setArchiveCategory('100 Yıl Önce Bugün', this)">100 Yıl Önce</button>
+        <button class="chip" onclick="setArchiveCategory('Tarihten Hikâyeler', this)">Hikâyeler</button>
+        <button class="chip" onclick="setArchiveCategory('Tarihin Dedikodusu', this)">Dedikodu</button>
+      </div>
+
+      <div id="archiveList"></div>
+    </section>
+
+    <!-- 3. TARİH TESTİ -->
+    <section id="view-quiz" class="view-section">
+      <div class="section-header" style="margin-top: 4px;">
+        <h3 class="section-title">🧭 Tarih Testi</h3>
+        <span class="badge badge-demo">DEMO TEST</span>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <!-- 4. FAVORİLERİM -->
+    <section id="view-favorites" class="view-section">
+      <div class="section-header" style="margin-top: 4px;">
+        <h3 class="section-title">🔖 Favorilerim</h3>
+        <span style="font-size:11px; color:var(--brown-600);" id="favCountLabel">0 kayıt</span>
+      </div>
+      <div id="favoritesSyncBanner" class="status-strip offline">
+        <span>🔴 Firebase bağlı değil — Favoriler yalnızca bu tarayıcıda tutuluyor.</span>
+      </div>
+      <div id="favoritesList"></div>
+    </section>
+
+    <!-- 5. YÖNETİCİ / EDİTÖR PANELİ -->
+    <section id="view-editor" class="view-section">
+      <div id="editorAuthGate">
+        <div class="lock-box">
+          <div style="font-size: 34px; margin-bottom: 8px;">🔐</div>
+          <h3 style="font-family:var(--font-serif); margin:0 0 6px; font-size:20px;">Firebase Editör Girişi</h3>
+          <p style="font-size:13px; color:var(--brown-600); line-height:1.5; margin:0 0 10px;">
+            Güvenlik kuralları gereği editör işlemleri yalnızca sunucu doğrulamalı <strong>Firebase Authentication</strong> ve yetkili editör hesabı ile yapılır. Taslak içerikler normal kullanıcılara kapalıdır.
+          </p>
+
+          <div id="editorConnectionWarning" class="security-notice-box">
+            <strong>⚠️ Firebase Bağlantısı Yapılandırılmadı:</strong><br/>
+            <code>firebase-config.js</code> dosyasına proje anahtarları henüz girilmediği (veya sayfa yerel dosya sisteminden açıldığı) için gerçek editör girişi aktif değildir. Eski istemci tarafı demo şifresi güvenlik gerekçesiyle devre dışı bırakılmıştır.
+          </div>
+
+          <form onsubmit="handleFirebaseEditorLogin(event)" style="text-align:left; margin-top:12px;">
+            <div class="form-group">
+              <label class="form-label" for="loginEmail">Editör E-posta Adresi</label>
+              <input id="loginEmail" class="input-field" type="email" placeholder="editor@tariheatif.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="loginPassword">Şifre</label>
+              <input id="loginPassword" class="input-field" type="password" placeholder="••••••••" required />
+            </div>
+            <button type="submit" id="firebaseLoginBtn" class="btn-primary">
+              Firebase ile Editör Girişi Yap
+            </button>
+          </form>
+
+          <!-- Yalnızca Firebase henüz bağlı değilken arayüz tasarımını test etmek için (Gerçek güvenlik sağlamaz!) -->
+          <div id="uiPreviewBox" style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--border-hairline);">
+            <p style="font-size:11.5px; color:var(--brown-600); margin:0 0 8px;">
+              Firebase kurulumundan önce yalnızca editör ekranı tasarımını incelemek isterseniz:
+            </p>
+            <button type="button" class="btn-secondary" style="font-size:12px; padding:9px 12px;" onclick="enterLocalUiPreview()">
+              👁️ Editör Arayüzünü Yerel Ön İzle (Gerçek Yetki Değildir)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Yetkili Editör / Ön İzleme Çalışma Alanı -->
+      <div id="editorDashboard" style="display:none;">
+        <div id="editorModeBanner" class="status-strip offline">
+          <span>⚠️ Yerel Arayüz Ön İzleme Modu (Veriler Firebase'e yazılmaz)</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div>
+            <span id="editorBadgeStatus" class="badge badge-rumor">ÖN İZLEME MODU</span>
+            <h3 style="font-family:var(--font-serif); margin:4px 0 0; font-size:20px;">Yayın & Taslak Yönetimi</h3>
+          </div>
+          <button class="btn-close" onclick="handleEditorLogout()">Çıkış Yap</button>
+        </div>
+
+        <div class="editor-stats">
+          <div class="stat-box">
+            <span class="stat-num" id="statPublished">0</span>
+            <span class="stat-lbl">Yayında</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statDrafts">0</span>
+            <span class="stat-lbl">Taslak</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statTotal">0</span>
+            <span class="stat-lbl">Toplam</span>
+          </div>
+        </div>
+
+        <div class="card" style="border-color: var(--gold);">
+          <h4 id="editorFormTitle" style="font-family:var(--font-serif); margin:0 0 12px; font-size:17px;">✍️ Yeni Tarihî İçerik Oluştur</h4>
+          <form id="articleForm" onsubmit="return false;">
+            <input type="hidden" id="editArticleId" value="" />
+
+            <div class="form-group">
+              <label class="form-label" for="artTitle">Başlık *</label>
+              <input id="artTitle" class="input-field" type="text" placeholder="Örn: Matbaanın İstanbul'a Gelişi" required />
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="form-group">
+                <label class="form-label" for="artCategory">Kategori *</label>
+                <select id="artCategory" class="select-field">
+                  <option value="Bugün Tarihte">Bugün Tarihte</option>
+                  <option value="100 Yıl Önce Bugün">100 Yıl Önce Bugün</option>
+                  <option value="Tarihten Hikâyeler">Tarihten Hikâyeler</option>
+                  <option value="Tarihin Dedikodusu">Tarihin Dedikodusu</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="artScope">Kapsam *</label>
+                <select id="artScope" class="select-field">
+                  <option value="Türk Tarihi">Türk Tarihi</option>
+                  <option value="Dünya Tarihi">Dünya Tarihi</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="form-group">
+                <label class="form-label" for="artYear">Olay Yılı / Dönemi *</label>
+                <input id="artYear" class="input-field" type="text" placeholder="Örn: 1926 veya 16. yy" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="artDate">Tarih Seçimi *</label>
+                <input id="artDate" class="input-field" type="date" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="artVerification">Doğruluk Durumu *</label>
+              <select id="artVerification" class="select-field">
+                <option value="verified">Doğrulanmış Tarihî Bilgi (Arşiv / Akademik)</option>
+                <option value="rumor">Doğrulanmamış Rivayet / Tarihî Söylenti</option>
+              </select>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="form-group">
+                <label class="form-label" for="artPresetArt">Arşiv Görseli (Hazır)</label>
+                <select id="artPresetArt" class="select-field">
+                  <option value="ottoman">Osmanlı Arşiv & Minyatür</option>
+                  <option value="newspaper">1926 Tarihî Gazete</option>
+                  <option value="science">Bilim & Keşif Gravürü</option>
+                  <option value="manuscript">El Yazması & Divit</option>
+                  <option value="gossip">Saray Fısıltıları</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="artImageUrl">Veya Görsel URL (İsteğe bağlı)</label>
+                <input id="artImageUrl" class="input-field" type="url" placeholder="https://..." />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="artSummary">Kısa Özet *</label>
+              <textarea id="artSummary" class="textarea-field" style="min-height:64px;" placeholder="Kart üzerinde görünecek 1-2 cümlelik özet..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="artBody">İçerik Metni *</label>
+              <textarea id="artBody" class="textarea-field" placeholder="Paragrafları boş satırla ayırarak detaylı tarihî anlatımı yazınız..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="artSources">Kaynakça (Zorunlu) *</label>
+              <input id="artSources" class="input-field" type="text" placeholder="Örn: TDV İslâm Ansiklopedisi; Başbakanlık Osmanlı Arşivi" required />
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+              <button type="button" class="btn-secondary" onclick="saveArticleFromForm('draft')">
+                📝 Taslak Kaydet
+              </button>
+              <button type="button" class="btn-primary" onclick="saveArticleFromForm('published')">
+                ✅ Onayla & Yayınla
+              </button>
+            </div>
+            <button type="button" id="cancelEditBtn" class="btn-close" style="width:100%; margin-top:8px; display:none;" onclick="resetEditorForm()">
+              Düzenlemeyi İptal Et
+            </button>
+          </form>
+        </div>
+
+        <div class="section-header">
+          <h3 class="section-title">📂 İçerik Kayıtları</h3>
+          <button id="seedFirestoreBtn" class="section-link" onclick="seedDemoToCloud()" style="display:none;">
+            Demo Veriyi Firestore'a Aktar
+          </button>
+        </div>
+
+        <div class="filter-strip" id="editorStatusFilter">
+          <button class="chip active" onclick="setEditorFilter('all', this)">Tümü</button>
+          <button class="chip" onclick="setEditorFilter('published', this)">Yayında</button>
+          <button class="chip" onclick="setEditorFilter('draft', this)">Taslaklar</button>
+        </div>
+
+        <div id="editorArticlesList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="Ana Menü">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+      <span class="nav-icon">🏛️</span><span>Ana Sayfa</span>
+    </button>
+    <button class="nav-btn" id="nav-archive" onclick="switchTab('archive')">
+      <span class="nav-icon">📜</span><span>Arşiv</span>
+    </button>
+    <button class="nav-btn" id="nav-quiz" onclick="switchTab('quiz')">
+      <span class="nav-icon">🧭</span><span>Test</span>
+    </button>
+    <button class="nav-btn" id="nav-favorites" onclick="switchTab('favorites')">
+      <span class="nav-icon">🔖</span><span>Favoriler</span>
+    </button>
+    <button class="nav-btn" id="nav-editor" onclick="switchTab('editor')">
+      <span class="nav-icon">✒️</span><span>Editör</span>
+    </button>
+  </nav>
+</div>
+
+<div id="articleModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-sheet" id="modalSheetContent"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- Firebase ES Module Köprüsü (Sunucu/Hosting üzerinde çalışırken yüklenir) -->
+<script type="module" src="./firebase-service.js"></script>
+
+<script>
+  function getIllustrationSVG(type) {
+    const illustrations = {
+      ottoman: `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3A261D"/><stop offset="100%" stop-color="#6B4C35"/></linearGradient></defs><rect width="400" height="180" fill="url(#g1)"/><circle cx="310" cy="48" r="24" fill="#C89B3C" opacity="0.25"/><path d="M0 145 Q100 120 200 142 T400 135 L400 180 L0 180 Z" fill="#241711"/><path d="M120 140 L120 95 Q160 55 200 95 L200 140 Z" fill="#EAE0CE" opacity="0.9"/><path d="M105 140 L105 70 L113 70 L113 140 Z" fill="#C89B3C"/><path d="M207 140 L207 70 L215 70 L215 140 Z" fill="#C89B3C"/><circle cx="160" cy="60" r="5" fill="#C89B3C"/><rect x="24" y="22" width="130" height="22" rx="4" fill="rgba(252,249,242,0.12)" stroke="#C89B3C" stroke-width="0.8"/><text x="34" y="37" fill="#EAE0CE" font-family="Georgia, serif" font-size="10" letter-spacing="1.5">OSMANLI ARŞİVİ</text></svg>`,
+      newspaper: `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="180" fill="#EAE0CE"/><rect x="14" y="14" width="372" height="152" fill="#FCF9F2" stroke="#3A261D" stroke-width="2"/><line x1="26" y1="42" x2="374" y2="42" stroke="#3A261D" stroke-width="2"/><line x1="26" y1="46" x2="374" y2="46" stroke="#B08427" stroke-width="1"/><text x="200" y="34" text-anchor="middle" fill="#241711" font-family="Georgia, serif" font-weight="bold" font-size="15" letter-spacing="2">CUMHURİYET DEVRİ GAZETESİ • 1926</text><rect x="28" y="58" width="150" height="92" fill="#DDD0B8" stroke="#5E4335"/><circle cx="103" cy="96" r="22" fill="#8B6F5C" opacity="0.45"/><path d="M55 142 Q103 105 150 142" fill="#5E4335" opacity="0.5"/><line x1="194" y1="64" x2="366" y2="64" stroke="#3A261D" stroke-width="4"/><line x1="194" y1="78" x2="350" y2="78" stroke="#8B6F5C" stroke-width="2"/><line x1="194" y1="90" x2="366" y2="90" stroke="#8B6F5C" stroke-width="2"/><line x1="194" y1="102" x2="340" y2="102" stroke="#8B6F5C" stroke-width="2"/><line x1="194" y1="118" x2="366" y2="118" stroke="#8B6F5C" stroke-width="2"/><line x1="194" y1="130" x2="310" y2="130" stroke="#8B6F5C" stroke-width="2"/></svg>`,
+      science: `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="180" fill="#241711"/><circle cx="200" cy="90" r="64" stroke="#B08427" stroke-width="1" stroke-dasharray="4 4" fill="none"/><ellipse cx="200" cy="90" rx="85" ry="28" transform="rotate(-22 200 90)" stroke="#C89B3C" stroke-width="1.4" fill="none"/><ellipse cx="200" cy="90" rx="85" ry="28" transform="rotate(22 200 90)" stroke="#EAE0CE" stroke-width="1" fill="none" opacity="0.6"/><circle cx="200" cy="90" r="14" fill="#C89B3C"/><circle cx="272" cy="64" r="5" fill="#FCF9F2"/><circle cx="132" cy="118" r="4" fill="#C89B3C"/><text x="24" y="32" fill="#C89B3C" font-family="Georgia, serif" font-size="11" letter-spacing="1.5">BİLİM VE KEŞİF KRONİĞİ</text></svg>`,
+      manuscript: `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="180" fill="#EFE5D3"/><rect x="45" y="18" width="310" height="144" rx="4" fill="#FCF9F2" stroke="#B08427" stroke-width="1.5"/><path d="M275 135 L335 45 L344 50 L284 140 L270 146 Z" fill="#3A261D"/><path d="M335 45 C345 30 360 28 355 44 C352 50 344 50 344 50 Z" fill="#B08427"/><line x1="72" y1="50" x2="250" y2="50" stroke="#5E4335" stroke-width="2.5"/><line x1="72" y1="70" x2="235" y2="70" stroke="#8B6F5C" stroke-width="1.5"/><line x1="72" y1="86" x2="255" y2="86" stroke="#8B6F5C" stroke-width="1.5"/><line x1="72" y1="102" x2="220" y2="102" stroke="#8B6F5C" stroke-width="1.5"/><line x1="72" y1="118" x2="245" y2="118" stroke="#8B6F5C" stroke-width="1.5"/><circle cx="88" cy="136" r="10" fill="#9B4323" opacity="0.8"/></svg>`,
+      gossip: `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="180" fill="#342018"/><circle cx="145" cy="90" r="36" fill="none" stroke="#C89B3C" stroke-width="1.5"/><circle cx="255" cy="90" r="36" fill="none" stroke="#C89B3C" stroke-width="1.5"/><path d="M181 90 Q200 72 219 90" stroke="#EAE0CE" stroke-width="2" fill="none"/><text x="200" y="96" text-anchor="middle" fill="#C89B3C" font-family="Georgia, serif" font-size="22" font-style="italic">?</text><text x="200" y="152" text-anchor="middle" fill="#EAE0CE" font-family="Georgia, serif" font-size="11" letter-spacing="2">SÖYLENTİ Mİ • HAKİKAT Mİ</text></svg>`
+    };
+    return illustrations[type] || illustrations.manuscript;
+  }
+
+  // DEMO VERİLER (isDemo: true korunarak muhafaza edildi)
+  const STORAGE_KEY_LOCAL_FAVS = 'tarihe_atif_local_favs_v2';
+
+  const DEFAULT_ARTICLES = [
+    {
+      id: 'demo-1',
+      title: 'Sultan III. Mehmed’in Vefatı ve I. Ahmed’in Tahta Çıkışı',
+      category: 'Bugün Tarihte',
+      scope: 'Türk Tarihi',
+      year: '1603',
+      date: '2026-12-21',
+      verification: 'verified',
+      presetArt: 'ottoman',
+      imageUrl: '',
+      isDemo: true,
+      status: 'published',
+      summary: '21 Aralık 1603’te Osmanlı Padişahı III. Mehmed hayatını kaybetti; henüz 13 yaşındaki oğlu I. Ahmed sancağa çıkmadan tahta oturan ilk padişah oldu.',
+      body: '21 Aralık 1603 günü İstanbul’da Topkapı Sarayı’nda büyük bir devir teslim yaşandı. Eğri Fatihi olarak anılan III. Mehmed’in ani vefatının ardından, şehzadelik yıllarını sancak yerine sarayda geçiren I. Ahmed, 13 yaşında Osmanlı tahtına çıktı.\n\nBu cülûs yalnızca bir taht değişimi değildi; Osmanlı veraset usulünde köklü bir dönüşümün başlangıcıydı. I. Ahmed ilerleyen yıllarda kardeş katli geleneğini uygulamayarak hanedanın en büyük ve aklı başında üyesinin tahta geçmesini esas alan "Ekber ve Erşed" sisteminin zeminini hazırladı.',
+      sources: 'TDV İslâm Ansiklopedisi, "Ahmed I" ve "Mehmed III" maddeleri; Peçevî İbrahim Efendi, Peçevî Tarihi.'
+    },
+    {
+      id: 'demo-2',
+      title: 'Pierre ve Marie Curie Radyum Elementini Keşfetti',
+      category: 'Bugün Tarihte',
+      scope: 'Dünya Tarihi',
+      year: '1898',
+      date: '2026-12-21',
+      verification: 'verified',
+      presetArt: 'science',
+      imageUrl: '',
+      isDemo: true,
+      status: 'published',
+      summary: '21 Aralık 1898’de Paris’teki mütevazı bir laboratuvarda Curie çifti, modern fiziği ve tıbbı kökten değiştirecek radyum elementini duyurdu.',
+      body: 'Soğuk bir Aralık gününde Pierre ve Marie Curie, uranyum cevheri (peşblend) üzerinde yürüttükleri aylarca süren zahmetli kimyasal ayrıştırma çalışmalarının ardından yeni ve son derece güçlü radyoaktif bir elementi izole ettiklerini açıkladılar: Radyum.\n\nÇift, 1898’in Temmuz ayında polonyumu keşfetmişti; 21 Aralık’taki bu ikinci büyük buluş ise atomun sanıldığı gibi bölünmez ve değişmez olmadığını kanıtlayarak 20. yüzyıl fiziğinin kapılarını ardına kadar açtı.',
+      sources: 'Académie des Sciences Bildirisi (26 Aralık 1898 oturumu); Nobel Prize Official Archives (1903 Physics).'
+    },
+    {
+      id: 'demo-3',
+      title: 'Apollo 8: İnsanlık İlk Kez Dünya Yörüngesinden Ayrıldı',
+      category: 'Bugün Tarihte',
+      scope: 'Dünya Tarihi',
+      year: '1968',
+      date: '2026-12-21',
+      verification: 'verified',
+      presetArt: 'science',
+      imageUrl: '',
+      isDemo: true,
+      status: 'published',
+      summary: '21 Aralık 1968’de fırlatılan Apollo 8, üç astronotu Ay yörüngesine taşıyarak insanlık tarihinin "Dünya Doğuşu" fotoğrafını çekti.',
+      body: 'Frank Borman, Jim Lovell ve William Anders’ı taşıyan Saturn V roketi, 21 Aralık 1968 sabahı Kennedy Uzay Merkezi’nden havalandı. Bu görev, insanlı bir uzay aracının Dünya’nın kütleçekiminden kurtulup başka bir gök cisminin yörüngesine girdiği ilk yolculuktu.\n\nAstronotlar Ay’ın karanlık yüzünü ilk kez kendi gözleriyle görürken, Ay ufkundan yükselen mavi Dünya’yı fotoğrafladılar. "Earthrise" (Dünya Doğuşu) adıyla tarihe geçen bu kare, 20. yüzyılın en etkileyici çevre ve insanlık sembollerinden biri hâline geldi.',
+      sources: 'NASA History Division, Apollo 8 Mission Report (SP-4012).'
+    },
+    {
+      id: 'demo-4',
+      title: '1926: Gazi Mustafa Kemal’den Çankaya’da Kastamonu Heyetine Mesaj',
+      category: '100 Yıl Önce Bugün',
+      scope: 'Türk Tarihi',
+      year: '21 Aralık 1926',
+      date: '1926-12-21',
+      verification: 'verified',
+      presetArt: 'newspaper',
+      imageUrl: '',
+      isDemo: true,
+      status: 'published',
+      summary: '100 yıl önce bugün Çankaya Köşkü’nde Kastamonu heyetini kabul eden Atatürk, 1925’teki Şapka ve Kıyafet İnkılabı gezisinin sıcak hatırasını yâd etti.',
+      body: 'Bundan tam bir asır önce, 21 Aralık 1926 Salı günü Ankara’da Çankaya Köşkü, Kastamonu’dan gelen heyeti ağırlıyordu. Cumhurbaşkanı Gazi Mustafa Kemal Paşa, bir yıl önce Şapka İnkılabı’nı ilan ettiği Kastamonu seyahatinde halktan gördüğü içten ilgiyi unutmamıştı.\n\nHeyetle yaptığı görüşmede şu sözlerle duygularını dile getirdi: "En uygun bir fırsatta yine memleketinizi ziyaretle Kastamonu halkının temiz sinesinde bulunmak, en büyük arzularımdandır!" Cumhuriyet’in ilk yıllarında taşra ile merkez arasındaki bağ, bu tür doğrudan temaslarla güçlendiriliyordu.',
+      sources: 'Cumhurbaşkanlığı Atatürk Arşivi; Atatürk’ün Söylev ve Demeçleri; Belleten Kronolojisi.'
+    },
+    {
+      id: 'demo-5',
+      title: '1926: İskoçya’dan Yeni Zelanda’ya Yüzen Dev Vinç "Hikitia"',
+      category: '100 Yıl Önce Bugün',
+      scope: 'Dünya Tarihi',
+      year: '21 Aralık 1926',
+      date: '1926-12-21',
+      verification: 'verified',
+      presetArt: 'newspaper',
+      imageUrl: '',
+      isDemo: true,
+      status: 'published',
+      summary: '100 yıl önce bugün, kolu havada hâlde okyanusları aşan buharlı yüzen vinç Hikitia, rekor bir yolculuğun ardından Wellington Limanı’na demir attı.',
+      body: '1926 yılının mühendislik dünyasında en çok konuşulan maceralarından biri 21 Aralık 1926’da mutlu sonla tamamlandı. İskoçya’nın Glasgow kentindeki tersanelerde inşa edilen devasa buharlı yüzen vinç SS Hikitia, 29 Eylül 1926’da kendi gücüyle yola çıkmıştı.\n\nAzor Adaları ve Panama Kanalı üzerinden yaklaşık 20 bin kilometrelik okyanus rotasını vinç kolu dikili hâlde tamamlayan gemi, 21 Aralık 1926’da Yeni Zelanda’nın Wellington Limanı’na ulaştı. Dönemin basını bu seferi, yüzen vinçler tarihinde kırılması güç bir dayanıklılık rekoru olarak manşetlere taşıdı.',
+      sources: 'Alexander Turnbull Library (Wellington) Denizcilik Arşivi; Engineering New Zealand Heritage Kayıtları.'
+    },
+    {
+      id: 'demo-6',
+      title: '1840’ta Doğan Vatan Şairi: Namık Kemal ve Hürriyet Fikri',
+      category: 'Tarihten Hikâyeler',
+      scope: 'Türk Tarihi',
+      year: '1840',
+      date: '2026-12-21',
+      verification: 'verified',
+      presetArt: 'manuscript',
+      imageUrl: '',
+      isDemo: true,
+      status: 'published',
+      summary: '21 Aralık 1840’ta Tekirdağ’da doğan Namık Kemal, Osmanlı edebiyatına "vatan" ve "hürriyet" kavramlarını çağdaş anlamıyla kazandıran isim oldu.',
+      body: 'Kış gündönümünde, 21 Aralık 1840’ta Tekirdağ’da dünyaya gelen Namık Kemal, çocukluğunu dedesi Abdüllatif Paşa’nın yanında Rumeli ve Anadolu şehirlerinde geçirdi. Genç yaşta İstanbul’da Tercüme Odası’na girmesiyle hem Divan geleneğini hem de Batı düşüncesini yakından tanıdı.\n\nTasvir-i Efkâr gazetesindeki yazıları, Londra’da çıkardığı Hürriyet gazetesi ve Vatan yahut Silistre piyesiyle yalnızca bir şair değil, kamuoyu kavramının öncüsü oldu. Magosa sürgününde dahi kalemini bırakmayan Namık Kemal, "Görüp ahkâm-ı asrı münharif sıdk u selâmetten / Çekildik izzet ü ikbâl ile bâb-ı hükûmetten" dizeleriyle hafızalara kazındı.',
+      sources: 'TDV İslâm Ansiklopedisi, "Namık Kemal" maddesi; Ömer Faruk Akün, Namık Kemal’in Mektupları.'
+    },
+    {
+      id: 'demo-7',
+      title: 'Gazete Sayfasından Doğan Tutku: İlk Çapraz Bulmaca',
+      category: 'Tarihten Hikâyeler',
+      scope: 'Dünya Tarihi',
+      year: '1913',
+      date: '2026-12-21',
+      verification: 'verified',
+      presetArt: 'newspaper',
+      imageUrl: '',
+      isDemo: true,
+      status: 'published',
+      summary: '21 Aralık 1913 Pazar günü New York World gazetesi okurları, köşede "Word-Cross Puzzle" adlı tuhaf bir elmas şekilli kutuyla karşılaştı.',
+      body: 'Gazeteci Arthur Wynne, Pazar eki için okurları oyalayacak yeni bir köşe hazırlamakla görevlendirilmişti. Çocukluğunda oynadığı sihirli kare oyunlarından ilham alarak 21 Aralık 1913 tarihli nüshaya siyah kutucuksuz, elmas biçimli bir kelime bulmacası yerleştirdi.\n\nBaşlangıçta "Word-Cross" adını verdiği oyun, dizgicinin ufak bir harf hatasıyla kısa sürede "Crossword"e dönüştü. Okurlardan gelen mektup yağmuru üzerine kalıcı hâle gelen bulmaca, birkaç yıl içinde kıtaları aşarak kahve masalarının vazgeçilmez sabah ritüeline dönüştü.',
+      sources: 'New York World Sunday Fun Supplement (21 Aralık 1913 Arşivi); Adrienne Raphel, Thinking Inside the Box.'
+    },
+    {
+      id: 'demo-8',
+      title: 'Viyana’da Kahveyi Gerçekten Osmanlı Çuvalları mı Başlattı?',
+      category: 'Tarihin Dedikodusu',
+      scope: 'Dünya Tarihi',
+      year: '1683',
+      date: '2026-12-21',
+      verification: 'rumor',
+      presetArt: 'gossip',
+      imageUrl: '',
+      isDemo: true,
+      status: 'published',
+      summary: 'Rivayete göre Osmanlı ordusu 1683’te Viyana önünden çekilirken geride çuvallarca kahve bıraktı ve bir casus ilk kahvehaneyi açtı. Peki arşivler ne diyor?',
+      body: 'Yüzyıllardır anlatılan popüler hikâyeye göre, II. Viyana Kuşatması sonrası Osmanlı ordugâhında bulunan koyu renkli çekirdekleri herkes deve yemi sanıp atarken, Georg Franz Kolschitzky adlı bir tercüman bunların kahve olduğunu anlayıp Viyana’nın ilk kahvehanesini kurmuştu.\n\nKulağa harika bir film senaryosu gibi gelse de modern tarihçilerin arşiv taramaları bambaşka bir tablo çiziyor! Viyana şehir kayıtlarına göre şehirdeki ilk resmî kahvehane açma imtiyazı 1685 yılında Ermeni tüccar Johannes Diodato’ya (Hovhannes Astouadzatur) verilmişti. Kolschitzky efsanesi ise 18. yüzyılda bir Viyanalı yazarın kaleminden çıkan renkli bir şehir hikâyesiydi.',
+      sources: 'Karl Teply, Die Einführung des Kaffees in Wien (1980); TDV İslâm Ansiklopedisi, "Kahve" maddesi.'
+    },
+    {
+      id: 'demo-9',
+      title: 'Sokrates "Şimdiki Gençler Çok Bozuldu" Demiş miydi?',
+      category: 'Tarihin Dedikodusu',
+      scope: 'Dünya Tarihi',
+      year: 'M.Ö. 400 / 1907',
+      date: '2026-12-21',
+      verification: 'rumor',
+      presetArt: 'gossip',
+      imageUrl: '',
+      isDemo: true,
+      status: 'published',
+      summary: 'Sosyal medyada her kuşak çatışmasında Sokrates’e atfedilen o meşhur "büyüklerine saygısızlık ediyorlar" sözü aslında kime ait?',
+      body: '"Bugünkü gençler lükse düşkün, kötü davranışlı, otoriteyi hiçe sayıyor ve büyüklerine hiç saygı göstermiyor." Bu sözü hemen her dergide veya paylaşımda Sokrates’in (M.Ö. 469-399) ağzından okumuşsunuzdur.\n\nOysa Platon’un veya Ksenophon’un eserlerinde böyle bir cümle birebir geçmez! Yapılan filolojik incelemeler, bu metnin 1907 yılında Cambridge’li araştırmacı Kenneth John Freeman’ın "Schools of Hellas" adlı tezinde antik dönemdeki yaşlıların genel şikâyetlerini özetlemek için yazdığı bir derleme cümle olduğunu ortaya koymuştur. Kısacası tarih tekerrür ediyor ama alıntı biraz fazla modern!',
+      sources: 'Kenneth John Freeman, Schools of Hellas (1907); Quote Investigator & Oxford Classical Dictionary Arşivi.'
+    },
+    {
+      id: 'demo-10',
+      title: 'Taslak Örnek: 1918’de Meclis-i Mebûsan’ın Feshi (Editör Onayı Bekliyor)',
+      category: 'Bugün Tarihte',
+      scope: 'Türk Tarihi',
+      year: '1918',
+      date: '2026-12-21',
+      verification: 'verified',
+      presetArt: 'ottoman',
+      imageUrl: '',
+      isDemo: true,
+      status: 'draft',
+      summary: 'Bu kayıt örnek bir editör taslağıdır; güvenlik kuralları gereği normal kullanıcılara görünmez.',
+      body: '21 Aralık 1918’de Sultan Vahdettin, Mondros Mütarekesi sonrasındaki siyasi gerilim ortamında Meclis-i Mebûsan’ı feshetmiştir. Bu taslak, yalnızca editör onay akışını göstermek için demo olarak işaretlenmiştir.',
+      sources: 'TBMM Arşivi; Tarık Zafer Tunaya, Türkiye’de Siyasal Partiler.'
+    }
+  ];
+
+  const QUIZ_QUESTIONS = [
+    { q: '1603 yılında henüz 13 yaşındayken sancağa çıkmadan Osmanlı tahtına oturan ilk padişah kimdir?', options: ['I. Ahmed', 'Genç Osman (II. Osman)', 'IV. Murad', 'III. Selim'], correct: 0, explanation: '21 Aralık 1603’te III. Mehmed’in vefatıyla I. Ahmed, sancak beyliği yapmadan tahta çıkan ilk Osmanlı padişahı oldu.', source: 'TDV İslâm Ansiklopedisi, "Ahmed I" maddesi.' },
+    { q: '21 Aralık 1913’te New York World gazetesinde yayımlanan dünyanın ilk çapraz bulmacasının mucidi kimdir?', options: ['Joseph Pulitzer', 'Arthur Wynne', 'Agatha Christie', 'Benjamin Franklin'], correct: 1, explanation: 'Gazeteci Arthur Wynne, Pazar eki için "Word-Cross" adıyla ilk modern çapraz bulmacayı tasarlamıştır.', source: 'New York World Arşivi (21 Aralık 1913).' },
+    { q: 'Pierre ve Marie Curie çifti 21 Aralık 1898’de hangi radyoaktif elementi keşfettiklerini duyurdu?', options: ['Uranyum', 'Toryum', 'Radyum', 'Plütonyum'], correct: 2, explanation: 'Çift Temmuz 1898’de polonyumu, 21 Aralık 1898’de ise radyumu keşfederek modern fiziğe yön verdi.', source: 'Nobel Prize Archives (1903).' },
+    { q: 'Viyana’daki ilk resmî kahvehane açma imtiyazının 1685’te Kolschitzky yerine hangi tüccara verildiği arşivlerde kayıtlıdır?', options: ['Johannes Diodato', 'Marco Polo', 'Evliya Çelebi', 'Andrea Gritti'], correct: 0, explanation: 'Kolschitzky öyküsü popüler bir şehir efsanesidir; Viyana kayıtlarına göre ilk resmî imtiyaz Johannes Diodato’ya verilmiştir.', source: 'Karl Teply, Die Einführung des Kaffees in Wien.' },
+    { q: '1968 yılının 21 Aralık günü fırlatılarak insanlığı ilk kez Ay yörüngesine taşıyan uzay görevi hangisidir?', options: ['Apollo 1', 'Apollo 8', 'Apollo 11', 'Voyager 1'], correct: 1, explanation: 'Apollo 8, Ay yörüngesine giren ilk insanlı uzay aracı oldu ve meşhur "Earthrise" (Dünya Doğuşu) fotoğrafını çekti.', source: 'NASA History Division.' }
+  ];
+
+  // DURUM YÖNETİMİ
+  let articles = JSON.parse(JSON.stringify(DEFAULT_ARTICLES));
+  let favorites = [];
+  let firebaseConfigured = false;
+  let currentFirebaseUser = null;
+  let isServerVerifiedEditor = false;
+  let isLocalUiPreviewEditor = false; // Yalnızca Firebase bağlı değilken tasarım ön izleme içindir
+
+  let homeScopeFilter = 'Tümü';
+  let archiveCatFilter = 'Tümü';
+  let editorStatusFilter = 'all';
+  let quizIndex = 0;
+  let quizScore = 0;
+  let quizAnswered = false;
+
+  function loadLocalFavorites() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_LOCAL_FAVS);
+      favorites = saved ? JSON.parse(saved) : [];
+    } catch (e) { favorites = []; }
+  }
+
+  function hasEditorWorkspaceAccess() {
+    return firebaseConfigured ? isServerVerifiedEditor : isLocalUiPreviewEditor;
+  }
+
+  // FIREBASE KÖPRÜ ENTEGRASYONU (Dürüst durum takibi)
+  function connectFirebaseBridge() {
+    const fb = window.TariheAtifFirebase;
+    if (!fb || !fb.isConfigured()) {
+      firebaseConfigured = false;
+      updateConnectionIndicators();
+      return;
+    }
+
+    firebaseConfigured = true;
+    isLocalUiPreviewEditor = false; // Gerçek Firebase bağlıysa yerel ön izleme kesinlikle kapalıdır
+
+    fb.observeAuth(async ({ configured, user, isEditor }) => {
+      firebaseConfigured = configured;
+      currentFirebaseUser = user;
+      isServerVerifiedEditor = isEditor;
+
+      if (configured && !user) {
+        try {
+          currentFirebaseUser = await fb.ensureReaderSession();
+        } catch (err) {
+          console.warn("Anonim okuyucu oturumu başlatılamadı:", err);
+        }
+      }
+
+      await syncFromFirestore();
+      updateConnectionIndicators();
+      updateRoleUI();
+      renderHome();
+      renderArchive();
+      renderFavorites();
+    });
+  }
+
+  async function syncFromFirestore() {
+    const fb = window.TariheAtifFirebase;
+    if (!fb || !firebaseConfigured) return;
+
+    try {
+      const cloudArticles = await fb.fetchArticles(isServerVerifiedEditor);
+      if (cloudArticles && cloudArticles.length > 0) {
+        articles = cloudArticles;
+      } else {
+        // Firestore henüz boşsa mevcut demo içerikleri açıkça DEMO olarak göster
+        articles = JSON.parse(JSON.stringify(DEFAULT_ARTICLES));
+      }
+
+      if (currentFirebaseUser) {
+        favorites = await fb.fetchUserFavorites(currentFirebaseUser.uid);
+      }
+    } catch (err) {
+      showToast("Firestore verisi alınırken hata oluştu.");
+      console.error(err);
+    }
+  }
+
+  window.addEventListener("tarihe-atif-firebase-ready", connectFirebaseBridge);
+
+  function updateConnectionIndicators() {
+    const mini = document.getElementById('backendStatusMini');
+    const homeBanner = document.getElementById('homeBackendBanner');
+    const favBanner = document.getElementById('favoritesSyncBanner');
+    const warnBox = document.getElementById('editorConnectionWarning');
+    const previewBox = document.getElementById('uiPreviewBox');
+    const loginBtn = document.getElementById('firebaseLoginBtn');
+    const seedBtn = document.getElementById('seedFirestoreBtn');
+
+    if (firebaseConfigured) {
+      mini.textContent = '🟢 Firebase Bağlı';
+      homeBanner.className = 'status-strip online';
+      homeBanner.innerHTML = '<span>🟢 Firebase Firestore & Auth aktif — Veriler sunucudan yükleniyor.</span>';
+      favBanner.className = 'status-strip online';
+      favBanner.innerHTML = '<span>🟢 Kullanıcı bazlı bulut favorileri aktif.</span>';
+      warnBox.style.display = 'none';
+      previewBox.style.display = 'none';
+      loginBtn.disabled = false;
+      if (seedBtn) seedBtn.style.display = isServerVerifiedEditor ? 'inline-block' : 'none';
+    } else {
+      mini.textContent = '🔴 Firebase Bağlı Değil (Demo)';
+      homeBanner.className = 'status-strip offline';
+      homeBanner.innerHTML = '<span>🔴 Firebase bağlı değil — Yerel demo içerikleri gösteriliyor.</span>';
+      favBanner.className = 'status-strip offline';
+      favBanner.innerHTML = '<span>🔴 Firebase bağlı değil — Favoriler yalnızca bu tarayıcıda tutuluyor.</span>';
+      warnBox.style.display = 'block';
+      previewBox.style.display = 'block';
+      loginBtn.disabled = false; // Tıklanırsa dürüst hata mesajı verir
+      if (seedBtn) seedBtn.style.display = 'none';
+    }
+  }
+
+  function initTodayDate() {
+    const now = new Date();
+    const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+    document.getElementById('todayDateDisplay').textContent =
+      `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}, ${days[now.getDay()]}`;
+
+    const hundredYearsAgo = now.getFullYear() - 100;
+    document.getElementById('todaySubDisplay').textContent =
+      `Türk ve dünya tarihinden belgeli olaylar, ${hundredYearsAgo} yılı gazete kupürleri ve tarihî anlatılar.`;
+
+    const dateInput = document.getElementById('artDate');
+    if (dateInput && !dateInput.value) dateInput.value = now.toISOString().split('T')[0];
+  }
+
+  // Normal kullanıcılar ASLA taslakları göremez
+  function getPublishedArticles() {
+    return articles.filter(a => a.status === 'published');
+  }
+
+  function renderArticleCard(article, variant = 'standard') {
+    const isFav = favorites.includes(article.id);
+    let extraClass = variant === 'newspaper' ? 'card-newspaper' : (variant === 'gossip' ? 'card-gossip' : '');
+
+    const verificationBadge = article.verification === 'rumor'
+      ? `<span class="badge badge-rumor">⚠️ Doğrulanmamış Rivayet</span>`
+      : `<span class="badge badge-verified">✓ Kayıtlı Bilgi</span>`;
+
+    const originBadge = article.isDemo
+      ? `<span class="badge badge-demo">DEMO İÇERİK</span>`
+      : `<span class="badge badge-editor-pub">EDİTÖR YAYINI</span>`;
+
+    const mediaHtml = article.imageUrl
+      ? `<div class="card-media"><img src="${escapeHtml(article.imageUrl)}" alt="${escapeHtml(article.title)}" onerror="this.parentElement.innerHTML = getIllustrationSVG('${article.presetArt || 'manuscript'}')" /></div>`
+      : `<div class="card-media">${getIllustrationSVG(article.presetArt || 'manuscript')}</div>`;
+
+    return `
+      <article class="card ${extraClass}">
+        <div class="badge-row">
+          <span class="badge badge-year">${escapeHtml(article.year)}</span>
+          <span class="badge badge-scope">${escapeHtml(article.scope)}</span>
+          ${verificationBadge}
+          ${originBadge}
+        </div>
+        ${mediaHtml}
+        <h4 class="card-title">${escapeHtml(article.title)}</h4>
+        <p class="card-excerpt">${escapeHtml(article.summary)}</p>
+        <div class="card-footer">
+          <span class="source-mini" title="${escapeHtml(article.sources)}">Kaynak: ${escapeHtml(article.sources)}</span>
+          <div class="card-actions">
+            <button class="btn-icon ${isFav ? 'fav-active' : ''}" onclick="toggleFavorite('${article.id}')" aria-label="Favorilere ekle">
+              ${isFav ? '★' : '☆'}
+            </button>
+            <button class="btn-read" onclick="openArticleModal('${article.id}')">Oku</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderHome() {
+    const pub = getPublishedArticles().filter(a => homeScopeFilter === 'Tümü' ? true : a.scope === homeScopeFilter);
+    const todayItems = pub.filter(a => a.category === 'Bugün Tarihte');
+    const centuryItems = pub.filter(a => a.category === '100 Yıl Önce Bugün');
+    const storyItems = pub.filter(a => a.category === 'Tarihten Hikâyeler');
+    const gossipItems = pub.filter(a => a.category === 'Tarihin Dedikodusu');
+
+    document.getElementById('homeTodayList').innerHTML = todayItems.length ? todayItems.slice(0, 3).map(a => renderArticleCard(a)).join('') : emptyFilterCard();
+    document.getElementById('homeCenturyList').innerHTML = centuryItems.length ? centuryItems.slice(0, 2).map(a => renderArticleCard(a, 'newspaper')).join('') : emptyFilterCard();
+    document.getElementById('homeStoriesList').innerHTML = storyItems.length ? storyItems.slice(0, 2).map(a => renderArticleCard(a)).join('') : emptyFilterCard();
+    document.getElementById('homeGossipList').innerHTML = gossipItems.length ? gossipItems.slice(0, 2).map(a => renderArticleCard(a, 'gossip')).join('') : emptyFilterCard();
+
+    document.getElementById('homeFavCountText').textContent = favorites.length
+      ? `${favorites.length} kayıtlı tarihî yazın burada.`
+      : 'Beğendiğin yazıları yıldızlayarak sakla.';
+  }
+
+  function emptyFilterCard() {
+    return `<div class="empty-state" style="padding:18px; font-size:13px;">Bu filtrede onaylı içerik bulunamadı.</div>`;
+  }
+
+  function setHomeScope(scope, btn) {
+    homeScopeFilter = scope;
+    document.querySelectorAll('#homeScopeFilters .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderHome();
+  }
+
+  function openArchiveCategory(cat) {
+    archiveCatFilter = cat;
+    switchTab('archive');
+    document.querySelectorAll('#archiveCatFilters .chip').forEach(c => {
+      c.classList.toggle('active', c.textContent.includes(cat.split(' ')[0]) || (cat === 'Tümü' && c.textContent === 'Tümü'));
+    });
+    renderArchive();
+  }
+
+  function setArchiveCategory(cat, btn) {
+    archiveCatFilter = cat;
+    document.querySelectorAll('#archiveCatFilters .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderArchive();
+  }
+
+  function renderArchive() {
+    const query = (document.getElementById('archiveSearchInput').value || '').trim().toLowerCase();
+    const list = getPublishedArticles().filter(a => {
+      const catMatch = archiveCatFilter === 'Tümü' || a.category === archiveCatFilter;
+      const qMatch = !query || a.title.toLowerCase().includes(query) || a.summary.toLowerCase().includes(query) || a.year.toLowerCase().includes(query) || a.sources.toLowerCase().includes(query);
+      return catMatch && qMatch;
+    });
+
+    document.getElementById('archiveCountLabel').textContent = `${list.length} onaylı yazı`;
+    document.getElementById('archiveList').innerHTML = list.length
+      ? list.map(a => renderArticleCard(a, a.category === '100 Yıl Önce Bugün' ? 'newspaper' : (a.category === 'Tarihin Dedikodusu' ? 'gossip' : 'standard'))).join('')
+      : `<div class="empty-state">Aradığınız kriterlere uygun yayınlanmış kayıt bulunamadı.</div>`;
+  }
+
+  function openArticleModal(id) {
+    const article = articles.find(a => a.id === id);
+    if (!article) return;
+    if (article.status !== 'published' && !hasEditorWorkspaceAccess()) return;
+
+    const isFav = favorites.includes(article.id);
+    const paragraphs = article.body.split('\n').filter(p => p.trim()).map(p => `<p>${escapeHtml(p)}</p>`).join('');
+    const callout = article.verification === 'rumor'
+      ? `<div class="verification-callout rumor"><strong>⚠️ Doğruluk Notu (Rivayet / Söylenti):</strong> Bu anlatı popüler tarih kültüründe yer alan ancak birincil arşiv belgeleriyle kesin olarak doğrulanmamış iddiaları içerir.</div>`
+      : `<div class="verification-callout verified"><strong>✓ Doğrulanmış Tarihî Kayıt:</strong> Bu içerik belirtilen birincil veya akademik kaynaklara dayanılarak editör onayından geçmiştir.</div>`;
+
+    const mediaHtml = article.imageUrl
+      ? `<div class="card-media" style="height:180px;"><img src="${escapeHtml(article.imageUrl)}" alt="${escapeHtml(article.title)}" onerror="this.parentElement.innerHTML = getIllustrationSVG('${article.presetArt || 'manuscript'}')" /></div>`
+      : `<div class="card-media" style="height:180px;">${getIllustrationSVG(article.presetArt || 'manuscript')}</div>`;
+
+    document.getElementById('modalSheetContent').innerHTML = `
+      <div class="modal-handle-bar">
+        <span style="font-size:11px; font-weight:700; color:var(--brown-600); text-transform:uppercase;">${escapeHtml(article.category)} • ${escapeHtml(article.scope)}</span>
+        <button class="btn-close" onclick="closeArticleModal()">✕ Kapat</button>
+      </div>
+      <div class="badge-row">
+        <span class="badge badge-year">${escapeHtml(article.year)}</span>
+        ${article.isDemo ? '<span class="badge badge-demo">DEMO İÇERİK</span>' : '<span class="badge badge-editor-pub">EDİTÖR YAYINI</span>'}
+        <button class="btn-icon ${isFav ? 'fav-active' : ''}" style="margin-left:auto;" onclick="toggleFavorite('${article.id}', true)">${isFav ? '★' : '☆'}</button>
+      </div>
+      <h2 style="font-family:var(--font-serif); font-size:23px; line-height:1.25; margin:4px 0 12px; color:var(--brown-900);">${escapeHtml(article.title)}</h2>
+      ${mediaHtml}
+      ${callout}
+      <div class="article-body">${paragraphs}</div>
+      <div class="sources-box"><h5>📚 Başvurulan Kaynaklar</h5><p>${escapeHtml(article.sources)}</p></div>
+    `;
+    document.getElementById('articleModal').classList.add('open');
+  }
+
+  function closeArticleModal() { document.getElementById('articleModal').classList.remove('open'); }
+  function closeModalOnBackdrop(e) { if (e.target.id === 'articleModal') closeArticleModal(); }
+
+  async function toggleFavorite(id, refreshModal = false) {
+    const idx = favorites.indexOf(id);
+    const shouldAdd = idx === -1;
+
+    if (firebaseConfigured && currentFirebaseUser && window.TariheAtifFirebase) {
+      try {
+        await window.TariheAtifFirebase.setUserFavorite(currentFirebaseUser.uid, id, shouldAdd);
+      } catch (err) {
+        showToast("Bulut favori kaydı başarısız oldu.");
+        return;
+      }
+    }
+
+    if (shouldAdd) { favorites.push(id); showToast('Favorilerinize eklendi ★'); }
+    else { favorites.splice(idx, 1); showToast('Favorilerden çıkarıldı'); }
+
+    if (!firebaseConfigured) {
+      localStorage.setItem(STORAGE_KEY_LOCAL_FAVS, JSON.stringify(favorites));
+    }
+
+    renderHome(); renderArchive(); renderFavorites();
+    if (refreshModal) openArticleModal(id);
+  }
+
+  function renderFavorites() {
+    const favItems = getPublishedArticles().filter(a => favorites.includes(a.id));
+    document.getElementById('favCountLabel').textContent = `${favItems.length} kayıt`;
+    document.getElementById('favoritesList').innerHTML = favItems.length
+      ? favItems.map(a => renderArticleCard(a)).join('')
+      : `<div class="empty-state"><div style="font-size:32px; margin-bottom:8px;">🔖</div><strong style="display:block; margin-bottom:4px;">Henüz favori yazınız yok</strong><p style="font-size:13px; margin:0 0 12px;">Beğendiğiniz yazıların yıldız (☆) simgesine dokunarak kaydedebilirsiniz.</p><button class="btn-read" onclick="switchTab('home')">Keşfetmeye Başla</button></div>`;
+  }
+
+  // TARİH TESTİ
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    if (quizIndex >= QUIZ_QUESTIONS.length) {
+      let rank = quizScore >= 5 ? 'Baş Vakanüvis' : (quizScore >= 3 ? 'Arşiv Müderrisi' : 'Acemi Seyyah');
+      container.innerHTML = `<div class="card" style="text-align:center; padding:24px 16px;"><div style="font-size:40px; margin-bottom:8px;">🏆</div><span class="badge badge-scope">TEST TAMAMLANDI</span><h3 style="font-family:var(--font-serif); font-size:24px; margin:10px 0 6px;">${rank}</h3><p style="font-size:15px; color:var(--brown-600); margin:0 0 16px;">${QUIZ_QUESTIONS.length} soruda <strong>${quizScore}</strong> doğru cevap verdiniz.</p><button class="btn-primary" onclick="restartQuiz()">Testi Yeniden Başlat</button></div>`;
+      return;
+    }
+    const q = QUIZ_QUESTIONS[quizIndex];
+    const progressPct = (quizIndex / QUIZ_QUESTIONS.length) * 100;
+    container.innerHTML = `<div class="quiz-progress"><div class="quiz-progress-bar" style="width:${progressPct}%"></div></div><div class="card"><div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--brown-400); margin-bottom:8px;"><span>SORU ${quizIndex + 1} / ${QUIZ_QUESTIONS.length}</span><span>SKOR: ${quizScore}</span></div><h4 style="font-family:var(--font-serif); font-size:18px; line-height:1.35; margin:0 0 14px;">${q.q}</h4><div id="quizOptions">${q.options.map((opt, idx) => `<button class="quiz-option" id="qopt-${idx}" onclick="answerQuiz(${idx})">${opt}</button>`).join('')}</div><div id="quizFeedback"></div></div>`;
+  }
+
+  function answerQuiz(selectedIdx) {
+    if (quizAnswered) return;
+    quizAnswered = true;
+    const q = QUIZ_QUESTIONS[quizIndex];
+    const isCorrect = selectedIdx === q.correct;
+    if (isCorrect) quizScore++;
+    q.options.forEach((_, idx) => {
+      const btn = document.getElementById(`qopt-${idx}`);
+      btn.disabled = true;
+      if (idx === q.correct) btn.classList.add('correct');
+      else if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
+    });
+    document.getElementById('quizFeedback').innerHTML = `<div class="quiz-explanation"><strong>${isCorrect ? '✓ Doğru Cevap!' : '✕ Yanlış Cevap.'}</strong> ${q.explanation}<div style="margin-top:6px; font-size:11.5px; color:var(--brown-600);"><em>Kaynak: ${q.source}</em></div></div><button class="btn-primary" style="margin-top:12px;" onclick="nextQuizQuestion()">${quizIndex + 1 < QUIZ_QUESTIONS.length ? 'Sonraki Soru →' : 'Sonucu Gör'}</button>`;
+  }
+
+  function nextQuizQuestion() { quizIndex++; quizAnswered = false; renderQuiz(); }
+  function restartQuiz() { quizIndex = 0; quizScore = 0; quizAnswered = false; renderQuiz(); }
+
+  // EDİTÖR PANELİ & GÜVENLİ YETKİLENDİRME
+  function updateRoleUI() {
+    const pill = document.getElementById('headerRoleBadge');
+    const authGate = document.getElementById('editorAuthGate');
+    const dash = document.getElementById('editorDashboard');
+    const modeBanner = document.getElementById('editorModeBanner');
+    const badgeStatus = document.getElementById('editorBadgeStatus');
+
+    if (firebaseConfigured && isServerVerifiedEditor) {
+      pill.textContent = '✒️ Yetkili Editör';
+      pill.classList.add('editor-active');
+      authGate.style.display = 'none';
+      dash.style.display = 'block';
+      modeBanner.className = 'status-strip online';
+      modeBanner.innerHTML = '<span>🟢 Firebase Auth & Firestore Yetkili Editör Oturumu Aktif</span>';
+      badgeStatus.className = 'badge badge-verified';
+      badgeStatus.textContent = 'FİREBASE YETKİLİ EDİTÖR';
+      renderEditorDashboard();
+    } else if (!firebaseConfigured && isLocalUiPreviewEditor) {
+      pill.textContent = '👁️ Arayüz Ön İzleme';
+      pill.classList.remove('editor-active');
+      authGate.style.display = 'none';
+      dash.style.display = 'block';
+      modeBanner.className = 'status-strip offline';
+      modeBanner.innerHTML = '<span>⚠️ Yerel Arayüz Ön İzleme (Firebase bağlı değil; değişiklikler sunucuya yazılmaz)</span>';
+      badgeStatus.className = 'badge badge-rumor';
+      badgeStatus.textContent = 'GÜVENLİKSİZ YEREL ÖN İZLEME';
+      renderEditorDashboard();
+    } else {
+      pill.textContent = '👤 Okuyucu Modu';
+      pill.classList.remove('editor-active');
+      authGate.style.display = 'block';
+      dash.style.display = 'none';
+    }
+  }
+
+  async function handleFirebaseEditorLogin(e) {
+    e.preventDefault();
+    if (!firebaseConfigured || !window.TariheAtifFirebase) {
+      showToast('Firebase henüz yapılandırılmadı! Önce firebase-config.js dosyasını doldurun.');
+      return;
+    }
+
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    try {
+      await window.TariheAtifFirebase.signInEditor(email, password);
+      showToast('Firebase editör doğrulaması başarılı');
+    } catch (err) {
+      showToast(err.message || 'Giriş başarısız');
+    }
+  }
+
+  function enterLocalUiPreview() {
+    if (firebaseConfigured) return; // Firebase bağlıyken asla çalışmaz
+    isLocalUiPreviewEditor = true;
+    updateRoleUI();
+    showToast('Yalnızca tasarım ön izleme modu açıldı (Sunucu yetkisi değildir)');
+  }
+
+  async function handleEditorLogout() {
+    isLocalUiPreviewEditor = false;
+    if (firebaseConfigured && window.TariheAtifFirebase) {
+      await window.TariheAtifFirebase.signOut();
+    }
+    resetEditorForm();
+    updateRoleUI();
+    showToast('Okuyucu moduna dönüldü');
+  }
+
+  function setEditorFilter(status, btn) {
+    editorStatusFilter = status;
+    document.querySelectorAll('#editorStatusFilter .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderEditorDashboard();
+  }
+
+  function renderEditorDashboard() {
+    if (!hasEditorWorkspaceAccess()) return;
+
+    const publishedCount = articles.filter(a => a.status === 'published').length;
+    const draftCount = articles.filter(a => a.status === 'draft').length;
+    document.getElementById('statPublished').textContent = publishedCount;
+    document.getElementById('statDrafts').textContent = draftCount;
+    document.getElementById('statTotal').textContent = articles.length;
+
+    const filtered = articles.filter(a => editorStatusFilter === 'all' ? true : a.status === editorStatusFilter);
+    document.getElementById('editorArticlesList').innerHTML = filtered.length
+      ? filtered.map(a => `
+        <div class="card" style="padding:12px;">
+          <div class="badge-row">
+            ${a.status === 'published' ? '<span class="badge badge-verified">✓ Onaylı • Yayında</span>' : '<span class="badge badge-rumor">📝 Taslak (Gizli)</span>'}
+            <span class="badge badge-scope">${escapeHtml(a.category)}</span>
+            ${a.isDemo ? '<span class="badge badge-demo">DEMO</span>' : ''}
+          </div>
+          <h4 style="font-family:var(--font-serif); margin:0 0 4px; font-size:16px;">${escapeHtml(a.title)}</h4>
+          <p style="margin:0 0 10px; font-size:11.5px; color:var(--brown-600);">${escapeHtml(a.year)} • ${escapeHtml(a.scope)} • Kaynak: ${escapeHtml(a.sources)}</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-read" onclick="editArticle('${a.id}')">Düzenle</button>
+            ${a.status === 'draft'
+              ? `<button class="btn-read" style="background:var(--green-verified);" onclick="togglePublishStatus('${a.id}', 'published')">Onayla & Yayınla</button>`
+              : `<button class="btn-read" style="background:var(--brown-400);" onclick="togglePublishStatus('${a.id}', 'draft')">Taslağa Çek</button>`}
+            <button class="btn-danger" style="margin-left:auto;" onclick="deleteArticle('${a.id}')">Sil</button>
+          </div>
+        </div>
+      `).join('')
+      : `<div class="empty-state">Bu durumda kayıtlı içerik yok.</div>`;
+  }
+
+  async function saveArticleFromForm(targetStatus) {
+    if (!hasEditorWorkspaceAccess()) return;
+
+    const title = document.getElementById('artTitle').value.trim();
+    const category = document.getElementById('artCategory').value;
+    const scope = document.getElementById('artScope').value;
+    const year = document.getElementById('artYear').value.trim();
+    const date = document.getElementById('artDate').value;
+    const verification = document.getElementById('artVerification').value;
+    const presetArt = document.getElementById('artPresetArt').value;
+    const imageUrl = document.getElementById('artImageUrl').value.trim();
+    const summary = document.getElementById('artSummary').value.trim();
+    const body = document.getElementById('artBody').value.trim();
+    const sources = document.getElementById('artSources').value.trim();
+    const editId = document.getElementById('editArticleId').value;
+
+    if (!title || !year || !summary || !body || !sources) {
+      showToast('Lütfen başlık, yıl, özet, metin ve kaynak alanlarını doldurun.');
+      return;
+    }
+
+    const payload = { title, category, scope, year, date, verification, presetArt, imageUrl, summary, body, sources, isDemo: false, status: targetStatus };
+
+    if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
+      try {
+        await window.TariheAtifFirebase.saveArticle(payload, editId || null);
+        await syncFromFirestore();
+        showToast(targetStatus === 'published' ? 'Firestore’a onaylı olarak kaydedildi!' : 'Taslak Firestore’a kaydedildi');
+      } catch (err) {
+        showToast('Firestore kayıt hatası: ' + err.message);
+        return;
+      }
+    } else {
+      // Yalnızca yerel ön izleme belleğinde güncellenir (kalıcı sunucu kaydı değildir)
+      if (editId) {
+        const idx = articles.findIndex(a => a.id === editId);
+        if (idx !== -1) articles[idx] = { ...articles[idx], ...payload };
+      } else {
+        articles.unshift({ id: 'preview-' + Date.now(), ...payload });
+      }
+      showToast('Ön izleme belleğinde güncellendi (Firebase bağlı değil)');
+    }
+
+    resetEditorForm();
+    renderEditorDashboard();
+    renderHome();
+    renderArchive();
+  }
+
+  function editArticle(id) {
+    if (!hasEditorWorkspaceAccess()) return;
+    const a = articles.find(x => x.id === id);
+    if (!a) return;
+    document.getElementById('editArticleId').value = a.id;
+    document.getElementById('artTitle').value = a.title;
+    document.getElementById('artCategory').value = a.category;
+    document.getElementById('artScope').value = a.scope;
+    document.getElementById('artYear').value = a.year;
+    document.getElementById('artDate').value = a.date || '';
+    document.getElementById('artVerification').value = a.verification;
+    document.getElementById('artPresetArt').value = a.presetArt || 'manuscript';
+    document.getElementById('artImageUrl').value = a.imageUrl || '';
+    document.getElementById('artSummary').value = a.summary;
+    document.getElementById('artBody').value = a.body;
+    document.getElementById('artSources').value = a.sources;
+    document.getElementById('editorFormTitle').textContent = '✏️ İçeriği Düzenle';
+    document.getElementById('cancelEditBtn').style.display = 'block';
+    document.querySelector('.main-content').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetEditorForm() {
+    document.getElementById('articleForm').reset();
+    document.getElementById('editArticleId').value = '';
+    document.getElementById('editorFormTitle').textContent = '✍️ Yeni Tarihî İçerik Oluştur';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+    document.getElementById('artDate').value = new Date().toISOString().split('T')[0];
+  }
+
+  async function togglePublishStatus(id, newStatus) {
+    if (!hasEditorWorkspaceAccess()) return;
+    if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
+      try {
+        await window.TariheAtifFirebase.updateArticleStatus(id, newStatus);
+        await syncFromFirestore();
+      } catch (err) { showToast('Durum güncellenemedi'); return; }
+    } else {
+      const a = articles.find(x => x.id === id);
+      if (a) a.status = newStatus;
+    }
+    renderEditorDashboard(); renderHome(); renderArchive();
+    showToast(newStatus === 'published' ? 'Onayla & Yayınla uygulandı' : 'Taslağa çekildi');
+  }
+
+  async function deleteArticle(id) {
+    if (!hasEditorWorkspaceAccess()) return;
+    if (!confirm('Bu tarihî kaydı silmek istediğinize emin misiniz?')) return;
+    if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
+      try {
+        await window.TariheAtifFirebase.deleteArticle(id);
+        await syncFromFirestore();
+      } catch (err) { showToast('Silme yetkisi reddedildi'); return; }
+    } else {
+      articles = articles.filter(a => a.id !== id);
+    }
+    renderEditorDashboard(); renderHome(); renderArchive(); renderFavorites();
+    showToast('Kayıt silindi');
+  }
+
+  async function seedDemoToCloud() {
+    if (!firebaseConfigured || !isServerVerifiedEditor || !window.TariheAtifFirebase) return;
+    try {
+      await window.TariheAtifFirebase.seedDemoArticles(DEFAULT_ARTICLES);
+      await syncFromFirestore();
+      renderEditorDashboard(); renderHome(); renderArchive();
+      showToast('Demo içerikler DEMO etiketiyle Firestore’a aktarıldı!');
+    } catch (err) {
+      showToast('Aktarım hatası: ' + err.message);
+    }
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`view-${tabName}`).classList.add('active');
+    document.getElementById(`nav-${tabName}`).classList.add('active');
+    if (tabName === 'home') renderHome();
+    if (tabName === 'archive') renderArchive();
+    if (tabName === 'quiz') renderQuiz();
+    if (tabName === 'favorites') renderFavorites();
+    if (tabName === 'editor') updateRoleUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  // BAŞLATMA
+  loadLocalFavorites();
+  initTodayDate();
+  updateConnectionIndicators();
+  updateRoleUI();
+  renderHome();
+</script>
+</body>
+</html>
