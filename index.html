@@ -661,22 +661,41 @@
 
         <div class="card" id="dailyPackCard" style="border-color: var(--gold); background: var(--cream-light);">
           <div class="badge-row">
-            <span class="badge badge-year">22 Aralık 2026</span>
-            <span class="badge badge-verified">12 MAKALE + 10 SORU</span>
+            <span class="badge badge-year">GÜNLÜK JSON YÜKLEYİCİ</span>
+            <span class="badge badge-verified">TASLAK OLARAK KAYDEDER</span>
           </div>
           <h4 style="font-family:var(--font-serif); margin:0 0 6px; font-size:17px;">📦 Günlük İçerik Paketi (Taslak)</h4>
           <p style="font-size:12.5px; color:var(--brown-600); line-height:1.45; margin:0 0 10px;">
-            Bugün Tarihte (3), 100 Yıl Önce Bugün (3), Tarihten Hikâyeler (3), Tarihin Dedikodusu (3) ve Soru-Cevap (10 dört seçenekli soru) dahil tüm yeni kayıtlar Firestore’a <strong>taslak</strong> olarak kaydedilir. Sen “Tümünü Yayımla” butonuna basmadan hiçbiri yayımlanmaz.
+            GitHub’a dosya yüklemeden günlük <strong>.json</strong> paketini buradan seçip doğrudan Firestore’a <strong>taslak</strong> olarak kaydedebilirsin. Tüm kategoriler ve 4 şıklı <strong>Soru-Cevap</strong> soruları desteklenir; başlık veya metin tekrarı olan kayıtlar otomatik atlanır. Sen <strong>“Tümünü Yayımla”</strong> butonuna basmadan hiçbir içerik yayımlanmaz.
           </p>
+
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label" for="dailyPackFileInput">Telefon / Bilgisayardan JSON Dosyası Seç</label>
+            <input id="dailyPackFileInput" class="input-field" type="file" accept=".json,application/json,text/json" style="padding:8px; background:#fff;" />
+          </div>
+
           <div style="display:grid; grid-template-columns:1fr; gap:8px;">
-            <button type="button" id="publishDailyPackBtn" class="btn-secondary" onclick="saveDailyPackAsDrafts()">
-              📥 22 Aralık Paketini Taslak Olarak Yükle
+            <button type="button" id="importJsonFileBtn" class="btn-secondary" onclick="importDailyPackFromFile()">
+              📂 Seçilen JSON Paketini Taslak Olarak Yükle
             </button>
+
+            <details style="background:rgba(176,132,39,0.08); border:1px dashed var(--border-hairline); border-radius:10px; padding:8px 10px;">
+              <summary style="font-size:12px; font-weight:700; color:var(--brown-800); cursor:pointer;">📋 Dosya yerine JSON metni yapıştır (isteğe bağlı)</summary>
+              <textarea id="dailyPackJsonText" class="textarea-field" style="min-height:92px; margin-top:8px; font-size:11.5px;" placeholder='{"items": [ ... ]} veya [ ... ]'></textarea>
+              <button type="button" id="importJsonPasteBtn" class="btn-secondary" style="margin-top:8px;" onclick="importDailyPackFromPaste()">
+                📋 Yapıştırılan JSON’u Taslak Olarak Yükle
+              </button>
+            </details>
+
+            <button type="button" id="publishDailyPackBtn" class="btn-close" style="width:100%; padding:9px 12px; font-size:12px;" onclick="saveDailyPackAsDrafts()">
+              📥 Hazır 22 Aralık Paketini Taslak Olarak Yükle
+            </button>
+
             <button type="button" id="publishAllDraftsBtn" class="btn-primary" onclick="publishAllDrafts()">
               ✅ Tümünü Yayımla
             </button>
           </div>
-          <div id="dailyPackResult" style="margin-top:8px; font-size:12px; color:var(--brown-600);"></div>
+          <div id="dailyPackResult" style="margin-top:8px; font-size:12px; color:var(--brown-600); line-height:1.45;"></div>
         </div>
 
         <div class="card" style="border-color: var(--gold);">
@@ -1626,6 +1645,210 @@
     }
   }
 
+  function normalizePackText(val) {
+    return String(val || '')
+      .toLocaleLowerCase('tr-TR')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim();
+  }
+
+  function extractPackItems(parsed) {
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && Array.isArray(parsed.items)) return parsed.items;
+    if (parsed && Array.isArray(parsed.articles)) {
+      const merged = parsed.articles.slice();
+      if (Array.isArray(parsed.questions)) merged.push(...parsed.questions);
+      if (Array.isArray(parsed.quiz)) merged.push(...parsed.quiz);
+      return merged;
+    }
+    throw new Error('Geçersiz JSON formatı. {"items": [...]} veya dizi [...] bekleniyor.');
+  }
+
+  async function importDailyPackItems(rawItems, label) {
+    const resultEl = document.getElementById('dailyPackResult');
+    if (!Array.isArray(rawItems) || rawItems.length === 0) {
+      throw new Error('Paket içinde aktarılacak içerik bulunamadı.');
+    }
+
+    // Güncel Firestore kayıtlarıyla tekrar kontrolü yap
+    if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
+      await syncFromFirestore();
+    }
+
+    const existingTitles = new Set();
+    const existingBodies = new Set();
+    for (const a of articles) {
+      const tk = normalizePackText(a.title);
+      if (tk) existingTitles.add(tk);
+      const bk = normalizePackText(a.body);
+      if (bk && bk.length >= 40) existingBodies.add(bk);
+    }
+
+    let addedArticles = 0;
+    let addedQuiz = 0;
+    let skippedDuplicate = 0;
+    let skippedInvalid = 0;
+
+    for (const item of rawItems) {
+      if (!item || typeof item !== 'object') {
+        skippedInvalid++;
+        continue;
+      }
+
+      const rawTitle = String(item.title || item.q || item.question || '').trim();
+      const rawCategory = String(item.category || (Array.isArray(item.options) ? 'Soru-Cevap' : 'Bugün Tarihte')).trim();
+      const isQuiz = item.type === 'quiz' || rawCategory === 'Soru-Cevap' || Array.isArray(item.options);
+
+      const rawBody = String(item.body || item.explanation || item.summary || '').trim();
+      const rawSummary = String(item.summary || (isQuiz ? rawBody : rawBody.slice(0, 180))).trim();
+      const rawSources = String(item.sources || item.source || '').trim();
+      const rawYear = String(item.year || (item.date ? String(item.date).slice(0, 4) : new Date().getFullYear())).trim();
+      const rawDate = String(item.date || new Date().toISOString().split('T')[0]).trim();
+      const rawScope = String(item.scope || 'Dünya Tarihi').trim();
+
+      if (!rawTitle || !rawSources) {
+        skippedInvalid++;
+        continue;
+      }
+
+      if (isQuiz) {
+        const opts = Array.isArray(item.options) ? item.options.map(o => String(o || '').trim()).filter(Boolean) : [];
+        const correctIdx = Number(item.correct);
+        if (opts.length !== 4 || !Number.isInteger(correctIdx) || correctIdx < 0 || correctIdx > 3 || !String(item.explanation || item.body || '').trim()) {
+          skippedInvalid++;
+          continue;
+        }
+      } else if (!rawBody) {
+        skippedInvalid++;
+        continue;
+      }
+
+      const titleKey = normalizePackText(rawTitle);
+      const bodyKey = normalizePackText(rawBody);
+      const isDupTitle = !titleKey || existingTitles.has(titleKey);
+      const isDupBody = !isQuiz && bodyKey.length >= 40 && existingBodies.has(bodyKey);
+
+      if (isDupTitle || isDupBody) {
+        skippedDuplicate++;
+        continue;
+      }
+
+      // Güvenlik: Yüklenen paket ne yazarsa yazsın DAİMA taslak (draft) kaydedilir
+      const payload = {
+        type: isQuiz ? 'quiz' : 'article',
+        title: rawTitle,
+        category: rawCategory,
+        scope: rawScope,
+        year: rawYear,
+        date: rawDate,
+        verification: item.verification === 'rumor' ? 'rumor' : 'verified',
+        presetArt: String(item.presetArt || (rawCategory === 'Tarihin Dedikodusu' ? 'gossip' : (rawCategory === '100 Yıl Önce Bugün' ? 'newspaper' : 'manuscript'))),
+        imageUrl: String(item.imageUrl || '').trim(),
+        summary: rawSummary,
+        body: rawBody,
+        sources: rawSources,
+        isDemo: false,
+        status: 'draft'
+      };
+
+      if (isQuiz) {
+        payload.options = item.options.map(o => String(o).trim());
+        payload.correct = Number(item.correct);
+        payload.explanation = String(item.explanation || rawBody).trim();
+      }
+
+      if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
+        await window.TariheAtifFirebase.saveArticle(payload, null);
+      } else {
+        articles.unshift({ id: 'preview-draft-' + Date.now() + '-' + (addedArticles + addedQuiz), ...payload });
+      }
+
+      existingTitles.add(titleKey);
+      if (!isQuiz && bodyKey.length >= 40) existingBodies.add(bodyKey);
+      if (isQuiz) addedQuiz++; else addedArticles++;
+    }
+
+    if (firebaseConfigured && isServerVerifiedEditor) {
+      await syncFromFirestore();
+    }
+    renderEditorDashboard();
+    renderHome();
+    renderArchive();
+    renderQuiz();
+
+    const totalAdded = addedArticles + addedQuiz;
+    const targetLabel = (firebaseConfigured && isServerVerifiedEditor)
+      ? 'Firestore’a TASLAK olarak kaydedildi (onayın olmadan yayımlanmadı)'
+      : 'ön izleme belleğine taslak olarak eklendi (Firebase girişi yok)';
+    const parts = [`✓ ${label}: ${totalAdded} yeni kayıt (${addedArticles} yazı, ${addedQuiz} soru) ${targetLabel}.`];
+    if (skippedDuplicate) parts.push(`${skippedDuplicate} tekrar (başlık/içerik) atlandı.`);
+    if (skippedInvalid) parts.push(`${skippedInvalid} eksik/hatalı kayıt atlandı.`);
+    const summaryText = parts.join(' ');
+    if (resultEl) resultEl.textContent = summaryText;
+    showToast(summaryText);
+  }
+
+  async function importDailyPackFromFile() {
+    if (!hasEditorWorkspaceAccess()) return;
+    const input = document.getElementById('dailyPackFileInput');
+    const btn = document.getElementById('importJsonFileBtn');
+    const resultEl = document.getElementById('dailyPackResult');
+
+    if (!input || !input.files || !input.files[0]) {
+      showToast('Lütfen önce bir .json dosyası seçin.');
+      if (resultEl) resultEl.textContent = 'Lütfen önce telefon veya bilgisayardan bir .json dosyası seçin.';
+      return;
+    }
+
+    const file = input.files[0];
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Dosya okunuyor ve kontrol ediliyor...'; }
+    if (resultEl) resultEl.textContent = '';
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const items = extractPackItems(parsed);
+      await importDailyPackItems(items, file.name);
+      input.value = '';
+    } catch (err) {
+      const msg = 'JSON dosya yükleme hatası: ' + (err && err.message ? err.message : err);
+      if (resultEl) resultEl.textContent = msg;
+      showToast(msg);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '📂 Seçilen JSON Paketini Taslak Olarak Yükle'; }
+    }
+  }
+
+  async function importDailyPackFromPaste() {
+    if (!hasEditorWorkspaceAccess()) return;
+    const textarea = document.getElementById('dailyPackJsonText');
+    const btn = document.getElementById('importJsonPasteBtn');
+    const resultEl = document.getElementById('dailyPackResult');
+    const raw = textarea ? textarea.value.trim() : '';
+
+    if (!raw) {
+      showToast('Lütfen önce JSON içeriğini yapıştırın.');
+      if (resultEl) resultEl.textContent = 'Lütfen önce JSON metnini yapıştırın.';
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Kontrol ediliyor ve yükleniyor...'; }
+    if (resultEl) resultEl.textContent = '';
+
+    try {
+      const parsed = JSON.parse(raw);
+      const items = extractPackItems(parsed);
+      await importDailyPackItems(items, 'Yapıştırılan paket');
+      if (textarea) textarea.value = '';
+    } catch (err) {
+      const msg = 'JSON okuma hatası: ' + (err && err.message ? err.message : err);
+      if (resultEl) resultEl.textContent = msg;
+      showToast(msg);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '📋 Yapıştırılan JSON’u Taslak Olarak Yükle'; }
+    }
+  }
+
   async function saveDailyPackAsDrafts() {
     if (!hasEditorWorkspaceAccess()) return;
     const btn = document.getElementById('publishDailyPackBtn');
@@ -1637,72 +1860,14 @@
       const resp = await fetch('./daily-pack-2026-12-22-full.json', { cache: 'no-store' });
       if (!resp.ok) throw new Error('Günlük paket dosyası okunamadı.');
       const pack = await resp.json();
-      const items = Array.isArray(pack.items) ? pack.items : [];
-
-      const existingTitles = new Set(articles.map(a => String(a.title || '').trim().toLocaleLowerCase('tr-TR')));
-      let addedArticles = 0;
-      let addedQuiz = 0;
-      let skipped = 0;
-
-      for (const item of items) {
-        const key = String(item.title || '').trim().toLocaleLowerCase('tr-TR');
-        if (!key || existingTitles.has(key)) {
-          skipped++;
-          continue;
-        }
-        const isQuiz = item.type === 'quiz' || item.category === 'Soru-Cevap';
-        const payload = {
-          type: isQuiz ? 'quiz' : 'article',
-          title: item.title,
-          category: item.category,
-          scope: item.scope,
-          year: item.year,
-          date: item.date,
-          verification: item.verification || 'verified',
-          presetArt: item.presetArt || 'manuscript',
-          imageUrl: item.imageUrl || '',
-          summary: item.summary,
-          body: item.body,
-          sources: item.sources,
-          isDemo: false,
-          status: 'draft'
-        };
-        if (isQuiz) {
-          payload.options = Array.isArray(item.options) ? item.options : [];
-          payload.correct = Number(item.correct ?? 0);
-          payload.explanation = item.explanation || item.body || '';
-        }
-
-        if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
-          await window.TariheAtifFirebase.saveArticle(payload, null);
-        } else {
-          articles.unshift({ id: 'preview-draft-' + Date.now() + '-' + (addedArticles + addedQuiz), ...payload });
-        }
-        existingTitles.add(key);
-        if (isQuiz) addedQuiz++; else addedArticles++;
-      }
-
-      if (firebaseConfigured && isServerVerifiedEditor) {
-        await syncFromFirestore();
-      }
-      renderEditorDashboard();
-      renderHome();
-      renderArchive();
-      renderQuiz();
-
-      const totalAdded = addedArticles + addedQuiz;
-      const targetLabel = (firebaseConfigured && isServerVerifiedEditor)
-        ? 'Firestore’a TASLAK olarak kaydedildi (henüz yayımlanmadı)'
-        : 'ön izleme belleğine taslak olarak eklendi (Firebase girişi yok)';
-      const summaryText = `✓ ${totalAdded} yeni kayıt (${addedArticles} yazı, ${addedQuiz} soru) ${targetLabel}${skipped ? `. ${skipped} tekrar eden kayıt atlandı.` : '.'}`;
-      if (resultEl) resultEl.textContent = summaryText;
-      showToast(summaryText);
+      const items = extractPackItems(pack);
+      await importDailyPackItems(items, '22 Aralık hazır paketi');
     } catch (err) {
       const msg = 'Taslak yükleme hatası: ' + (err && err.message ? err.message : err);
       if (resultEl) resultEl.textContent = msg;
       showToast(msg);
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = '📥 22 Aralık Paketini Taslak Olarak Yükle'; }
+      if (btn) { btn.disabled = false; btn.textContent = '📥 Hazır 22 Aralık Paketini Taslak Olarak Yükle'; }
     }
   }
 
