@@ -674,6 +674,19 @@
             <input id="dailyPackFileInput" class="input-field" type="file" accept=".json,application/json,text/json" style="padding:8px; background:#fff;" />
           </div>
 
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label" for="dailyPackImageInput">Görsel Ekle (İsteğe bağlı — dosya ve yapıştırılan JSON için)</label>
+            <input id="dailyPackImageInput" class="input-field" type="file" accept="image/*" style="padding:8px; background:#fff;" onchange="handleDailyPackImageSelect(event)" />
+            <div id="dailyPackImageStatus" style="margin-top:4px; font-size:11.5px; color:var(--brown-600);">Tek içerikli JSON’a veya çoklu paketteki ilk yeni yazıya otomatik eklenir.</div>
+            <div id="dailyPackImagePreviewWrap" style="display:none; margin-top:6px; border:1px solid var(--border-hairline); border-radius:10px; overflow:hidden; background:#241711;">
+              <img id="dailyPackImagePreviewImg" src="" alt="Paket görsel önizleme" style="width:100%; max-height:150px; object-fit:cover; display:block;" />
+              <div style="padding:6px 8px; display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--cream-light);">
+                <span style="font-size:11px; color:var(--brown-600);">Yüklerken ilk yeni yazıya eklenir</span>
+                <button type="button" class="btn-danger" style="padding:4px 10px; font-size:11.5px;" onclick="clearDailyPackImage()">Kaldır</button>
+              </div>
+            </div>
+          </div>
+
           <div style="display:grid; grid-template-columns:1fr; gap:8px;">
             <button type="button" id="importJsonFileBtn" class="btn-secondary" onclick="importDailyPackFromFile()">
               📂 Seçilen JSON Paketini Taslak Olarak Yükle
@@ -825,6 +838,7 @@
           <button class="chip" onclick="setEditorFilter('quiz', this)">Soru-Cevap</button>
         </div>
 
+        <input id="quickCardImageInput" type="file" accept="image/*" style="display:none;" onchange="handleQuickCardImageUpload(event)" />
         <div id="editorArticlesList"></div>
       </div>
     </section>
@@ -1521,12 +1535,16 @@
             ${a.status === 'published' ? '<span class="badge badge-verified">✓ Onaylı • Yayında</span>' : '<span class="badge badge-rumor">📝 Taslak (Gizli)</span>'}
             <span class="badge badge-scope">${escapeHtml(a.category)}</span>
             ${isQuizItem(a) ? '<span class="badge badge-year">SORU</span>' : ''}
+            ${(!isQuizItem(a) && a.imageUrl) ? '<span class="badge badge-verified">🖼️ Görselli</span>' : ''}
             ${a.isDemo ? '<span class="badge badge-demo">ESKİ DEMO</span>' : ''}
           </div>
           <h4 style="font-family:var(--font-serif); margin:0 0 4px; font-size:16px;">${escapeHtml(a.title)}</h4>
           <p style="margin:0 0 10px; font-size:11.5px; color:var(--brown-600);">${escapeHtml(a.year)} • ${escapeHtml(a.scope)} • Kaynak: ${escapeHtml(a.sources)}</p>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn-read" onclick="editArticle('${a.id}')">Düzenle</button>
+            ${!isQuizItem(a)
+              ? `<button class="btn-read" style="background:var(--gold); color:#241711;" onclick="triggerQuickCardImage('${a.id}')">${a.imageUrl ? '🖼️ Görsel Değiştir' : '🖼️ Görsel Ekle'}</button>`
+              : ''}
             ${a.status === 'draft'
               ? `<button class="btn-read" style="background:var(--green-verified);" onclick="togglePublishStatus('${a.id}', 'published')">Onayla & Yayınla</button>`
               : `<button class="btn-read" style="background:var(--brown-400);" onclick="togglePublishStatus('${a.id}', 'draft')">Taslağa Çek</button>`}
@@ -1707,6 +1725,96 @@
     }
   }
 
+  let pendingDailyPackImageDataUrl = '';
+  let pendingQuickImageArticleId = '';
+
+  async function handleDailyPackImageSelect(event) {
+    const file = event && event.target && event.target.files ? event.target.files[0] : null;
+    const statusEl = document.getElementById('dailyPackImageStatus');
+    const wrap = document.getElementById('dailyPackImagePreviewWrap');
+    const img = document.getElementById('dailyPackImagePreviewImg');
+    if (!file) {
+      clearDailyPackImage();
+      return;
+    }
+
+    if (!file.type || !file.type.startsWith('image/')) {
+      showToast('Lütfen bir görsel dosyası (JPG, PNG, WebP) seçin.');
+      if (statusEl) statusEl.textContent = 'Geçersiz dosya türü.';
+      return;
+    }
+
+    if (statusEl) statusEl.textContent = '⏳ Görsel optimize ediliyor...';
+    try {
+      const compressed = await compressImageToDataUrl(file);
+      pendingDailyPackImageDataUrl = compressed;
+      if (img) img.src = compressed;
+      if (wrap) wrap.style.display = 'block';
+      const kb = Math.round((compressed.length * 0.75) / 1024);
+      if (statusEl) statusEl.textContent = `✓ Görsel hazır (~${kb} KB). JSON’u yüklediğinde ilk yeni yazıya eklenir.`;
+      showToast('Paket görseli hazır ✓');
+    } catch (err) {
+      pendingDailyPackImageDataUrl = '';
+      if (wrap) wrap.style.display = 'none';
+      const msg = err && err.message ? err.message : 'Görsel işlenemedi.';
+      if (statusEl) statusEl.textContent = '⚠️ ' + msg;
+      showToast(msg);
+    }
+  }
+
+  function clearDailyPackImage() {
+    pendingDailyPackImageDataUrl = '';
+    const input = document.getElementById('dailyPackImageInput');
+    const statusEl = document.getElementById('dailyPackImageStatus');
+    const wrap = document.getElementById('dailyPackImagePreviewWrap');
+    const img = document.getElementById('dailyPackImagePreviewImg');
+    if (input) input.value = '';
+    if (img) img.src = '';
+    if (wrap) wrap.style.display = 'none';
+    if (statusEl) statusEl.textContent = 'Tek içerikli JSON’a veya çoklu paketteki ilk yeni yazıya otomatik eklenir.';
+  }
+
+  function triggerQuickCardImage(id) {
+    if (!hasEditorWorkspaceAccess()) return;
+    pendingQuickImageArticleId = id;
+    const input = document.getElementById('quickCardImageInput');
+    if (input) {
+      input.value = '';
+      input.click();
+    }
+  }
+
+  async function handleQuickCardImageUpload(event) {
+    const file = event && event.target && event.target.files ? event.target.files[0] : null;
+    const targetId = pendingQuickImageArticleId;
+    pendingQuickImageArticleId = '';
+    if (!file || !targetId) return;
+
+    if (!file.type || !file.type.startsWith('image/')) {
+      showToast('Lütfen bir görsel dosyası (JPG, PNG, WebP) seçin.');
+      return;
+    }
+
+    showToast('⏳ Görsel sıkıştırılıp kaydediliyor...');
+    try {
+      const compressed = await compressImageToDataUrl(file);
+      if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
+        await window.TariheAtifFirebase.saveArticle({ imageUrl: compressed }, targetId);
+        await syncFromFirestore();
+        showToast('Görsel Firestore’a kalıcı olarak kaydedildi ✓');
+      } else {
+        const idx = articles.findIndex(a => a.id === targetId);
+        if (idx !== -1) articles[idx] = { ...articles[idx], imageUrl: compressed };
+        showToast('Görsel ön izleme belleğinde güncellendi ✓');
+      }
+      renderEditorDashboard();
+      renderHome();
+      renderArchive();
+    } catch (err) {
+      showToast('Görsel kaydetme hatası: ' + (err && err.message ? err.message : err));
+    }
+  }
+
   async function togglePublishStatus(id, newStatus) {
     if (!hasEditorWorkspaceAccess()) return;
     if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
@@ -1792,6 +1900,7 @@
     let addedQuiz = 0;
     let skippedDuplicate = 0;
     let skippedInvalid = 0;
+    let packImageAttached = false;
 
     for (const item of rawItems) {
       if (!item || typeof item !== 'object') {
@@ -1837,6 +1946,11 @@
         continue;
       }
 
+      const rawItemImageUrl = String(item.imageUrl || '').trim();
+      const shouldAttachPackImage = !isQuiz && !rawItemImageUrl && !packImageAttached && Boolean(pendingDailyPackImageDataUrl);
+      const finalImageUrl = shouldAttachPackImage ? pendingDailyPackImageDataUrl : rawItemImageUrl;
+      if (shouldAttachPackImage) packImageAttached = true;
+
       // Güvenlik: Yüklenen paket ne yazarsa yazsın DAİMA taslak (draft) kaydedilir
       const payload = {
         type: isQuiz ? 'quiz' : 'article',
@@ -1847,7 +1961,7 @@
         date: rawDate,
         verification: item.verification === 'rumor' ? 'rumor' : 'verified',
         presetArt: String(item.presetArt || (rawCategory === 'Tarihin Dedikodusu' ? 'gossip' : (rawCategory === '100 Yıl Önce Bugün' ? 'newspaper' : 'manuscript'))),
-        imageUrl: String(item.imageUrl || '').trim(),
+        imageUrl: finalImageUrl,
         summary: rawSummary,
         body: rawBody,
         sources: rawSources,
@@ -1885,6 +1999,12 @@
       ? 'Firestore’a TASLAK olarak kaydedildi (onayın olmadan yayımlanmadı)'
       : 'ön izleme belleğine taslak olarak eklendi (Firebase girişi yok)';
     const parts = [`✓ ${label}: ${totalAdded} yeni kayıt (${addedArticles} yazı, ${addedQuiz} soru) ${targetLabel}.`];
+    if (packImageAttached) {
+      parts.push('Seçilen görsel ilk yeni yazıya eklendi.');
+      clearDailyPackImage();
+    } else if (pendingDailyPackImageDataUrl) {
+      parts.push('Seçilen görsel korunuyor (eklenecek uygun yeni yazı yoktu).');
+    }
     if (skippedDuplicate) parts.push(`${skippedDuplicate} tekrar (başlık/içerik) atlandı.`);
     if (skippedInvalid) parts.push(`${skippedInvalid} eksik/hatalı kayıt atlandı.`);
     const summaryText = parts.join(' ');
