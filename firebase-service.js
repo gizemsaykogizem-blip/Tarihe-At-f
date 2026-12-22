@@ -1,8 +1,6 @@
-
 import { firebaseConfig } from "./firebase-config.js";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
 import {
   getAuth,
   signInWithEmailAndPassword,
@@ -13,9 +11,11 @@ import {
 import {
   getFirestore,
   collection,
-  addDoc,
-  getDocs,
   doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
   query,
@@ -23,49 +23,165 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const app = initializeApp(firebaseConfig);
+const configured = Boolean(
+  firebaseConfig &&
+  firebaseConfig.apiKey &&
+  firebaseConfig.projectId &&
+  firebaseConfig.appId
+);
 
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+let app = null;
+let auth = null;
+let db = null;
 
-// Kullanıcı girişi
-export async function login(email, password) {
-  return await signInWithEmailAndPassword(auth, email, password);
+if (configured) {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
 }
 
-// Kullanıcı çıkışı
-export async function logout() {
-  return await signOut(auth);
+const articlesRef = () => collection(db, "articles");
+
+async function isEditorUser(user) {
+  if (!user) return false;
+
+  const editorDoc = await getDoc(
+    doc(db, "editors", user.uid)
+  );
+
+  return editorDoc.exists() && editorDoc.data().active === true;
 }
 
-// Oturum durumunu takip et
-export function watchAuth(callback) {
-  return onAuthStateChanged(auth, callback);
-}
+const TariheAtifFirebase = {
+  isConfigured() {
+    return configured;
+  },
 
-// Yeni içerik kaydet
-export async function addArticle(data) {
-  return await addDoc(collection(db, "articles"), {
-    ...data,
-    createdAt: serverTimestamp()
-  });
-}
+  observeAuth(callback) {
+    if (!configured) return () => {};
 
-// İçerikleri getir
-export async function getArticles() {
-  const snapshot = await getDocs(collection(db, "articles"));
-  return snapshot.docs.map(item => ({
-    id: item.id,
-    ...item.data()
-  }));
-}
+    return onAuthStateChanged(auth, async user => {
+      let isEditor = false;
 
-// İçerik güncelle
-export async function editArticle(id, data) {
-  return await updateDoc(doc(db, "articles", id), data);
-}
+      try {
+        isEditor = await isEditorUser(user);
+      } catch (error) {
+        console.error("Editör kontrolü:", error);
+      }
 
-// İçerik sil
-export async function removeArticle(id) {
-  return await deleteDoc(doc(db, "articles", id));
+      callback({
+        configured: true,
+        user,
+        isEditor
+      });
+    });
+  },
+
+  async ensureReaderSession() {
+    // Anonim giriş etkinleştirildiğinde okuyucu oturumu açılacak.
+    return auth.currentUser;
+  },
+
+  async fetchArticles(editorMode = false) {
+    const q = editorMode
+      ? articlesRef()
+      : query(articlesRef(), where("status", "==", "published"));
+
+    const snapshot = await getDocs(q);
+
+    return snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+  },
+
+  async fetchUserFavorites(uid) {
+    const snapshot = await getDocs(
+      collection(db, "users", uid, "favorites")
+    );
+
+    return snapshot.docs.map(item => item.id);
+  },
+
+  async setUserFavorite(uid, articleId, shouldAdd) {
+    const favoriteRef = doc(
+      db, "users", uid, "favorites", articleId
+    );
+
+    if (shouldAdd) {
+      await setDoc(favoriteRef, {
+        articleId,
+        createdAt: serverTimestamp()
+      });
+    } else {
+      await deleteDoc(favoriteRef);
+    }
+  },
+
+  async signInEditor(email, password) {
+    const result = await signInWithEmailAndPassword(
+      auth, email, password
+    );
+
+    const allowed = await isEditorUser(result.user);
+
+    if (!allowed) {
+      await signOut(auth);
+      throw new Error("Bu hesap editör olarak yetkilendirilmemiş.");
+    }
+
+    return result;
+  },
+
+  async signOut() {
+    return signOut(auth);
+  },
+
+  async saveArticle(payload, editId = null) {
+    if (editId) {
+      return updateDoc(doc(db, "articles", editId), {
+        ...payload,
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    return addDoc(articlesRef(), {
+      ...payload,
+      createdAt: serverTimestamp()
+    });
+  },
+
+  async updateArticleStatus(id, status) {
+    return updateDoc(doc(db, "articles", id), {
+      status,
+      updatedAt: serverTimestamp()
+    });
+  },
+
+  async deleteArticle(id) {
+    return deleteDoc(doc(db, "articles", id));
+  },
+
+  async seedDemoArticles(items) {
+    const snapshot = await getDocs(articlesRef());
+
+    if (!snapshot.empty) return;
+
+    for (const item of items) {
+      await addDoc(articlesRef(), {
+        ...item,
+        status: "published",
+        isDemo: true,
+        createdAt: serverTimestamp()
+      });
+    }
+  }
+};
+
+if (configured) {
+  window.TariheAtifFirebase = TariheAtifFirebase;
+
+  window.dispatchEvent(
+    new Event("tarihe-atif-firebase-ready")
+  );
 }
