@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Tarihe Atıf — Tarih Tekerrürden İbarettir</title>
+  <meta name="description" content="Tarih Tekerrürden İbarettir — Günlük tarih içerikleri, 100 yıl önce bugün, tarih arşivi, tarih testi ve editör paneli." />
+  <meta property="og:title" content="Tarihe Atıf — Tarih Tekerrürden İbarettir" />
+  <meta property="og:description" content="Tarih Tekerrürden İbarettir — Günlük tarih içerikleri, 100 yıl önce bugün, tarih arşivi, tarih testi ve editör paneli." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -439,7 +444,7 @@
   <!-- MASTHEAD -->
   <header class="masthead">
     <div class="masthead-top-strip">
-      <span id="backendStatusMini">🔴 Firebase Bağlı Değil (Demo)</span>
+      <span id="backendStatusMini">🟢 Tarih Arşivi</span>
       <button id="headerRoleBadge" class="role-pill" onclick="switchTab('editor')">
         👤 Okuyucu Modu
       </button>
@@ -475,8 +480,8 @@
 
     <!-- 1. ANA SAYFA -->
     <section id="view-home" class="view-section active">
-      <div id="homeBackendBanner" class="status-strip offline">
-        <span>🔴 Firebase bağlı değil — Yerel demo içerikleri gösteriliyor.</span>
+      <div id="homeBackendBanner" class="status-strip online" style="display:none;">
+        <span>🟢 Güncel tarih arşivi yayında.</span>
       </div>
 
       <div class="today-banner">
@@ -515,6 +520,12 @@
       </div>
       <div id="homeGossipList"></div>
 
+      <div class="section-header">
+        <h3 class="section-title">🏛️ Kişiler, Savaşlar &amp; Medeniyetler</h3>
+        <button class="section-link" onclick="openArchiveCategory('Tümü')">Arşiv →</button>
+      </div>
+      <div id="homeTopicsList"></div>
+
       <div class="quick-grid">
         <button class="quick-box" onclick="switchTab('quiz')">
           <span class="quick-box-icon">🧭</span>
@@ -541,11 +552,17 @@
       </div>
 
       <div class="filter-strip" id="archiveCatFilters">
-        <button class="chip active" onclick="setArchiveCategory('Tümü', this)">Tümü</button>
-        <button class="chip" onclick="setArchiveCategory('Bugün Tarihte', this)">Bugün Tarihte</button>
-        <button class="chip" onclick="setArchiveCategory('100 Yıl Önce Bugün', this)">100 Yıl Önce</button>
-        <button class="chip" onclick="setArchiveCategory('Tarihten Hikâyeler', this)">Hikâyeler</button>
-        <button class="chip" onclick="setArchiveCategory('Tarihin Dedikodusu', this)">Dedikodu</button>
+        <button class="chip active" data-cat="Tümü" onclick="setArchiveCategory('Tümü', this)">Tümü</button>
+        <button class="chip" data-cat="Bugün Tarihte" onclick="setArchiveCategory('Bugün Tarihte', this)">Bugün Tarihte</button>
+        <button class="chip" data-cat="100 Yıl Önce Bugün" onclick="setArchiveCategory('100 Yıl Önce Bugün', this)">100 Yıl Önce</button>
+        <button class="chip" data-cat="Tarihten Hikâyeler" onclick="setArchiveCategory('Tarihten Hikâyeler', this)">Hikâyeler</button>
+        <button class="chip" data-cat="Tarihin Dedikodusu" onclick="setArchiveCategory('Tarihin Dedikodusu', this)">Dedikodu</button>
+        <button class="chip" data-cat="Tarihî Kişiler" onclick="setArchiveCategory('Tarihî Kişiler', this)">Tarihî Kişiler</button>
+        <button class="chip" data-cat="Savaşlar" onclick="setArchiveCategory('Savaşlar', this)">Savaşlar</button>
+        <button class="chip" data-cat="Antlaşmalar" onclick="setArchiveCategory('Antlaşmalar', this)">Antlaşmalar</button>
+        <button class="chip" data-cat="Medeniyetler" onclick="setArchiveCategory('Medeniyetler', this)">Medeniyetler</button>
+        <button class="chip" data-cat="Kültürler" onclick="setArchiveCategory('Kültürler', this)">Kültürler</button>
+        <button class="chip" data-cat="İlginç Olaylar" onclick="setArchiveCategory('İlginç Olaylar', this)">İlginç Olaylar</button>
       </div>
 
       <div id="archiveList"></div>
@@ -555,7 +572,7 @@
     <section id="view-quiz" class="view-section">
       <div class="section-header" style="margin-top: 4px;">
         <h3 class="section-title">🧭 Tarih Testi</h3>
-        <span class="badge badge-demo">DEMO TEST</span>
+        <span class="badge badge-scope" id="quizCountBadge">SORU-CEVAP</span>
       </div>
       <div id="quizContainer"></div>
     </section>
@@ -566,8 +583,8 @@
         <h3 class="section-title">🔖 Favorilerim</h3>
         <span style="font-size:11px; color:var(--brown-600);" id="favCountLabel">0 kayıt</span>
       </div>
-      <div id="favoritesSyncBanner" class="status-strip offline">
-        <span>🔴 Firebase bağlı değil — Favoriler yalnızca bu tarayıcıda tutuluyor.</span>
+      <div id="favoritesSyncBanner" class="status-strip online" style="display:none;">
+        <span>Favorileriniz bu cihazda saklanıyor.</span>
       </div>
       <div id="favoritesList"></div>
     </section>
@@ -642,6 +659,26 @@
           </div>
         </div>
 
+        <div class="card" id="dailyPackCard" style="border-color: var(--gold); background: var(--cream-light);">
+          <div class="badge-row">
+            <span class="badge badge-year">22 Aralık 2026</span>
+            <span class="badge badge-verified">12 MAKALE + 10 SORU</span>
+          </div>
+          <h4 style="font-family:var(--font-serif); margin:0 0 6px; font-size:17px;">📦 Günlük İçerik Paketi (Taslak)</h4>
+          <p style="font-size:12.5px; color:var(--brown-600); line-height:1.45; margin:0 0 10px;">
+            Bugün Tarihte (3), 100 Yıl Önce Bugün (3), Tarihten Hikâyeler (3), Tarihin Dedikodusu (3) ve Soru-Cevap (10 dört seçenekli soru) dahil tüm yeni kayıtlar Firestore’a <strong>taslak</strong> olarak kaydedilir. Sen “Tümünü Yayımla” butonuna basmadan hiçbiri yayımlanmaz.
+          </p>
+          <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+            <button type="button" id="publishDailyPackBtn" class="btn-secondary" onclick="saveDailyPackAsDrafts()">
+              📥 22 Aralık Paketini Taslak Olarak Yükle
+            </button>
+            <button type="button" id="publishAllDraftsBtn" class="btn-primary" onclick="publishAllDrafts()">
+              ✅ Tümünü Yayımla
+            </button>
+          </div>
+          <div id="dailyPackResult" style="margin-top:8px; font-size:12px; color:var(--brown-600);"></div>
+        </div>
+
         <div class="card" style="border-color: var(--gold);">
           <h4 id="editorFormTitle" style="font-family:var(--font-serif); margin:0 0 12px; font-size:17px;">✍️ Yeni Tarihî İçerik Oluştur</h4>
           <form id="articleForm" onsubmit="return false;">
@@ -660,6 +697,13 @@
                   <option value="100 Yıl Önce Bugün">100 Yıl Önce Bugün</option>
                   <option value="Tarihten Hikâyeler">Tarihten Hikâyeler</option>
                   <option value="Tarihin Dedikodusu">Tarihin Dedikodusu</option>
+                  <option value="Tarihî Kişiler">Tarihî Kişiler</option>
+                  <option value="Savaşlar">Savaşlar</option>
+                  <option value="Antlaşmalar">Antlaşmalar</option>
+                  <option value="Medeniyetler">Medeniyetler</option>
+                  <option value="Kültürler">Kültürler</option>
+                  <option value="İlginç Olaylar">İlginç Olaylar</option>
+                  <option value="Soru-Cevap">Soru-Cevap</option>
                 </select>
               </div>
               <div class="form-group">
@@ -747,6 +791,7 @@
           <button class="chip active" onclick="setEditorFilter('all', this)">Tümü</button>
           <button class="chip" onclick="setEditorFilter('published', this)">Yayında</button>
           <button class="chip" onclick="setEditorFilter('draft', this)">Taslaklar</button>
+          <button class="chip" onclick="setEditorFilter('quiz', this)">Soru-Cevap</button>
         </div>
 
         <div id="editorArticlesList"></div>
@@ -781,7 +826,14 @@
 <div id="toast" class="toast"></div>
 
 <!-- Firebase ES Module Köprüsü (Sunucu/Hosting üzerinde çalışırken yüklenir) -->
-<script type="module" src="./firebase-service.js"></script>
+<script>
+  (function() {
+    var s = document.createElement("script");
+    s.type = "module";
+    s.src = "./firebase-service.js";
+    document.head.appendChild(s);
+  })();
+</script>
 
 <script>
   function getIllustrationSVG(type) {
@@ -1036,7 +1088,7 @@
     try {
       const cloudArticles = await fb.fetchArticles(isServerVerifiedEditor);
       if (cloudArticles && cloudArticles.length > 0) {
-        articles = cloudArticles;
+        articles = cloudArticles.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
       } else {
         // Firestore henüz boşsa mevcut demo içerikleri açıkça DEMO olarak göster
         articles = JSON.parse(JSON.stringify(DEFAULT_ARTICLES));
@@ -1052,6 +1104,7 @@
   }
 
   window.addEventListener("tarihe-atif-firebase-ready", connectFirebaseBridge);
+  if (window.TariheAtifFirebase) connectFirebaseBridge();
 
   function updateConnectionIndicators() {
     const mini = document.getElementById('backendStatusMini');
@@ -1063,21 +1116,21 @@
     const seedBtn = document.getElementById('seedFirestoreBtn');
 
     if (firebaseConfigured) {
-      mini.textContent = '🟢 Firebase Bağlı';
-      homeBanner.className = 'status-strip online';
-      homeBanner.innerHTML = '<span>🟢 Firebase Firestore & Auth aktif — Veriler sunucudan yükleniyor.</span>';
+      mini.textContent = '🟢 Arşiv Güncel';
+      homeBanner.style.display = 'none';
       favBanner.className = 'status-strip online';
-      favBanner.innerHTML = '<span>🟢 Kullanıcı bazlı bulut favorileri aktif.</span>';
+      favBanner.style.display = 'flex';
+      favBanner.innerHTML = '<span>🟢 Bulut favorileri aktif.</span>';
       warnBox.style.display = 'none';
       previewBox.style.display = 'none';
       loginBtn.disabled = false;
-      if (seedBtn) seedBtn.style.display = isServerVerifiedEditor ? 'inline-block' : 'none';
+      if (seedBtn) seedBtn.style.display = 'none';
     } else {
-      mini.textContent = '🔴 Firebase Bağlı Değil (Demo)';
-      homeBanner.className = 'status-strip offline';
-      homeBanner.innerHTML = '<span>🔴 Firebase bağlı değil — Yerel demo içerikleri gösteriliyor.</span>';
-      favBanner.className = 'status-strip offline';
-      favBanner.innerHTML = '<span>🔴 Firebase bağlı değil — Favoriler yalnızca bu tarayıcıda tutuluyor.</span>';
+      mini.textContent = '🏛️ Tarih Arşivi';
+      homeBanner.style.display = 'none';
+      favBanner.className = 'status-strip online';
+      favBanner.style.display = 'flex';
+      favBanner.innerHTML = '<span>🔖 Favorileriniz bu cihazda saklanıyor.</span>';
       warnBox.style.display = 'block';
       previewBox.style.display = 'block';
       loginBtn.disabled = false; // Tıklanırsa dürüst hata mesajı verir
@@ -1100,9 +1153,26 @@
     if (dateInput && !dateInput.value) dateInput.value = now.toISOString().split('T')[0];
   }
 
-  // Normal kullanıcılar ASLA taslakları göremez
+  // Normal kullanıcılar ASLA taslakları göremez; Soru-Cevap soruları Test sekmesinde gösterilir
+  function isQuizItem(a) {
+    return a && (a.type === 'quiz' || a.category === 'Soru-Cevap');
+  }
+
   function getPublishedArticles() {
-    return articles.filter(a => a.status === 'published');
+    return articles.filter(a => a.status === 'published' && !isQuizItem(a));
+  }
+
+  function getActiveQuizQuestions() {
+    const cloudQuiz = articles
+      .filter(a => a.status === 'published' && isQuizItem(a) && Array.isArray(a.options) && a.options.length === 4)
+      .map(a => ({
+        q: a.title,
+        options: a.options,
+        correct: Number(a.correct ?? 0),
+        explanation: a.explanation || a.body || '',
+        source: a.sources || ''
+      }));
+    return cloudQuiz.length > 0 ? cloudQuiz : QUIZ_QUESTIONS;
   }
 
   function renderArticleCard(article, variant = 'standard') {
@@ -1112,10 +1182,6 @@
     const verificationBadge = article.verification === 'rumor'
       ? `<span class="badge badge-rumor">⚠️ Doğrulanmamış Rivayet</span>`
       : `<span class="badge badge-verified">✓ Kayıtlı Bilgi</span>`;
-
-    const originBadge = article.isDemo
-      ? `<span class="badge badge-demo">DEMO İÇERİK</span>`
-      : `<span class="badge badge-editor-pub">EDİTÖR YAYINI</span>`;
 
     const mediaHtml = article.imageUrl
       ? `<div class="card-media"><img src="${escapeHtml(article.imageUrl)}" alt="${escapeHtml(article.title)}" onerror="this.parentElement.innerHTML = getIllustrationSVG('${article.presetArt || 'manuscript'}')" /></div>`
@@ -1127,7 +1193,6 @@
           <span class="badge badge-year">${escapeHtml(article.year)}</span>
           <span class="badge badge-scope">${escapeHtml(article.scope)}</span>
           ${verificationBadge}
-          ${originBadge}
         </div>
         ${mediaHtml}
         <h4 class="card-title">${escapeHtml(article.title)}</h4>
@@ -1151,11 +1216,17 @@
     const centuryItems = pub.filter(a => a.category === '100 Yıl Önce Bugün');
     const storyItems = pub.filter(a => a.category === 'Tarihten Hikâyeler');
     const gossipItems = pub.filter(a => a.category === 'Tarihin Dedikodusu');
+    const topicCats = ['Tarihî Kişiler', 'Savaşlar', 'Antlaşmalar', 'Medeniyetler', 'Kültürler', 'İlginç Olaylar'];
+    const topicItems = pub.filter(a => topicCats.includes(a.category));
 
     document.getElementById('homeTodayList').innerHTML = todayItems.length ? todayItems.slice(0, 3).map(a => renderArticleCard(a)).join('') : emptyFilterCard();
-    document.getElementById('homeCenturyList').innerHTML = centuryItems.length ? centuryItems.slice(0, 2).map(a => renderArticleCard(a, 'newspaper')).join('') : emptyFilterCard();
-    document.getElementById('homeStoriesList').innerHTML = storyItems.length ? storyItems.slice(0, 2).map(a => renderArticleCard(a)).join('') : emptyFilterCard();
-    document.getElementById('homeGossipList').innerHTML = gossipItems.length ? gossipItems.slice(0, 2).map(a => renderArticleCard(a, 'gossip')).join('') : emptyFilterCard();
+    document.getElementById('homeCenturyList').innerHTML = centuryItems.length ? centuryItems.slice(0, 3).map(a => renderArticleCard(a, 'newspaper')).join('') : emptyFilterCard();
+    document.getElementById('homeStoriesList').innerHTML = storyItems.length ? storyItems.slice(0, 3).map(a => renderArticleCard(a)).join('') : emptyFilterCard();
+    document.getElementById('homeGossipList').innerHTML = gossipItems.length ? gossipItems.slice(0, 3).map(a => renderArticleCard(a, 'gossip')).join('') : emptyFilterCard();
+    const topicsEl = document.getElementById('homeTopicsList');
+    if (topicsEl) {
+      topicsEl.innerHTML = topicItems.length ? topicItems.slice(0, 6).map(a => renderArticleCard(a)).join('') : emptyFilterCard();
+    }
 
     document.getElementById('homeFavCountText').textContent = favorites.length
       ? `${favorites.length} kayıtlı tarihî yazın burada.`
@@ -1177,7 +1248,7 @@
     archiveCatFilter = cat;
     switchTab('archive');
     document.querySelectorAll('#archiveCatFilters .chip').forEach(c => {
-      c.classList.toggle('active', c.textContent.includes(cat.split(' ')[0]) || (cat === 'Tümü' && c.textContent === 'Tümü'));
+      c.classList.toggle('active', c.getAttribute('data-cat') === cat);
     });
     renderArchive();
   }
@@ -1225,7 +1296,7 @@
       </div>
       <div class="badge-row">
         <span class="badge badge-year">${escapeHtml(article.year)}</span>
-        ${article.isDemo ? '<span class="badge badge-demo">DEMO İÇERİK</span>' : '<span class="badge badge-editor-pub">EDİTÖR YAYINI</span>'}
+        ${article.verification === 'rumor' ? '<span class="badge badge-rumor">⚠️ Doğrulanmamış Rivayet</span>' : '<span class="badge badge-verified">✓ Kayıtlı Bilgi</span>'}
         <button class="btn-icon ${isFav ? 'fav-active' : ''}" style="margin-left:auto;" onclick="toggleFavorite('${article.id}', true)">${isFav ? '★' : '☆'}</button>
       </div>
       <h2 style="font-family:var(--font-serif); font-size:23px; line-height:1.25; margin:4px 0 12px; color:var(--brown-900);">${escapeHtml(article.title)}</h2>
@@ -1272,23 +1343,29 @@
       : `<div class="empty-state"><div style="font-size:32px; margin-bottom:8px;">🔖</div><strong style="display:block; margin-bottom:4px;">Henüz favori yazınız yok</strong><p style="font-size:13px; margin:0 0 12px;">Beğendiğiniz yazıların yıldız (☆) simgesine dokunarak kaydedebilirsiniz.</p><button class="btn-read" onclick="switchTab('home')">Keşfetmeye Başla</button></div>`;
   }
 
-  // TARİH TESTİ
+  // TARİH TESTİ (SORU-CEVAP)
   function renderQuiz() {
     const container = document.getElementById('quizContainer');
-    if (quizIndex >= QUIZ_QUESTIONS.length) {
-      let rank = quizScore >= 5 ? 'Baş Vakanüvis' : (quizScore >= 3 ? 'Arşiv Müderrisi' : 'Acemi Seyyah');
-      container.innerHTML = `<div class="card" style="text-align:center; padding:24px 16px;"><div style="font-size:40px; margin-bottom:8px;">🏆</div><span class="badge badge-scope">TEST TAMAMLANDI</span><h3 style="font-family:var(--font-serif); font-size:24px; margin:10px 0 6px;">${rank}</h3><p style="font-size:15px; color:var(--brown-600); margin:0 0 16px;">${QUIZ_QUESTIONS.length} soruda <strong>${quizScore}</strong> doğru cevap verdiniz.</p><button class="btn-primary" onclick="restartQuiz()">Testi Yeniden Başlat</button></div>`;
+    const quizList = getActiveQuizQuestions();
+    const countBadge = document.getElementById('quizCountBadge');
+    if (countBadge) countBadge.textContent = `${quizList.length} SORU`;
+
+    if (quizIndex >= quizList.length) {
+      let rank = quizScore >= Math.ceil(quizList.length * 0.85) ? 'Baş Vakanüvis' : (quizScore >= Math.ceil(quizList.length * 0.5) ? 'Arşiv Müderrisi' : 'Acemi Seyyah');
+      container.innerHTML = `<div class="card" style="text-align:center; padding:24px 16px;"><div style="font-size:40px; margin-bottom:8px;">🏆</div><span class="badge badge-scope">TEST TAMAMLANDI</span><h3 style="font-family:var(--font-serif); font-size:24px; margin:10px 0 6px;">${rank}</h3><p style="font-size:15px; color:var(--brown-600); margin:0 0 16px;">${quizList.length} soruda <strong>${quizScore}</strong> doğru cevap verdiniz.</p><button class="btn-primary" onclick="restartQuiz()">Testi Yeniden Başlat</button></div>`;
       return;
     }
-    const q = QUIZ_QUESTIONS[quizIndex];
-    const progressPct = (quizIndex / QUIZ_QUESTIONS.length) * 100;
-    container.innerHTML = `<div class="quiz-progress"><div class="quiz-progress-bar" style="width:${progressPct}%"></div></div><div class="card"><div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--brown-400); margin-bottom:8px;"><span>SORU ${quizIndex + 1} / ${QUIZ_QUESTIONS.length}</span><span>SKOR: ${quizScore}</span></div><h4 style="font-family:var(--font-serif); font-size:18px; line-height:1.35; margin:0 0 14px;">${q.q}</h4><div id="quizOptions">${q.options.map((opt, idx) => `<button class="quiz-option" id="qopt-${idx}" onclick="answerQuiz(${idx})">${opt}</button>`).join('')}</div><div id="quizFeedback"></div></div>`;
+    const q = quizList[quizIndex];
+    const progressPct = (quizIndex / quizList.length) * 100;
+    container.innerHTML = `<div class="quiz-progress"><div class="quiz-progress-bar" style="width:${progressPct}%"></div></div><div class="card"><div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--brown-400); margin-bottom:8px;"><span>SORU ${quizIndex + 1} / ${quizList.length}</span><span>SKOR: ${quizScore}</span></div><h4 style="font-family:var(--font-serif); font-size:18px; line-height:1.35; margin:0 0 14px;">${escapeHtml(q.q)}</h4><div id="quizOptions">${q.options.map((opt, idx) => `<button class="quiz-option" id="qopt-${idx}" onclick="answerQuiz(${idx})">${escapeHtml(opt)}</button>`).join('')}</div><div id="quizFeedback"></div></div>`;
   }
 
   function answerQuiz(selectedIdx) {
     if (quizAnswered) return;
     quizAnswered = true;
-    const q = QUIZ_QUESTIONS[quizIndex];
+    const quizList = getActiveQuizQuestions();
+    const q = quizList[quizIndex];
+    if (!q) return;
     const isCorrect = selectedIdx === q.correct;
     if (isCorrect) quizScore++;
     q.options.forEach((_, idx) => {
@@ -1297,7 +1374,7 @@
       if (idx === q.correct) btn.classList.add('correct');
       else if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
     });
-    document.getElementById('quizFeedback').innerHTML = `<div class="quiz-explanation"><strong>${isCorrect ? '✓ Doğru Cevap!' : '✕ Yanlış Cevap.'}</strong> ${q.explanation}<div style="margin-top:6px; font-size:11.5px; color:var(--brown-600);"><em>Kaynak: ${q.source}</em></div></div><button class="btn-primary" style="margin-top:12px;" onclick="nextQuizQuestion()">${quizIndex + 1 < QUIZ_QUESTIONS.length ? 'Sonraki Soru →' : 'Sonucu Gör'}</button>`;
+    document.getElementById('quizFeedback').innerHTML = `<div class="quiz-explanation"><strong>${isCorrect ? '✓ Doğru Cevap!' : '✕ Yanlış Cevap.'}</strong> ${escapeHtml(q.explanation)}<div style="margin-top:6px; font-size:11.5px; color:var(--brown-600);"><em>Kaynak: ${escapeHtml(q.source)}</em></div></div><button class="btn-primary" style="margin-top:12px;" onclick="nextQuizQuestion()">${quizIndex + 1 < quizList.length ? 'Sonraki Soru →' : 'Sonucu Gör'}</button>`;
   }
 
   function nextQuizQuestion() { quizIndex++; quizAnswered = false; renderQuiz(); }
@@ -1390,14 +1467,30 @@
     document.getElementById('statDrafts').textContent = draftCount;
     document.getElementById('statTotal').textContent = articles.length;
 
-    const filtered = articles.filter(a => editorStatusFilter === 'all' ? true : a.status === editorStatusFilter);
+    const drafts = articles.filter(a => a.status === 'draft');
+    const draftArticlesCount = drafts.filter(a => !isQuizItem(a)).length;
+    const draftQuizCount = drafts.filter(a => isQuizItem(a)).length;
+    const pubAllBtn = document.getElementById('publishAllDraftsBtn');
+    if (pubAllBtn) {
+      pubAllBtn.disabled = drafts.length === 0;
+      pubAllBtn.textContent = drafts.length
+        ? `✅ Tümünü Yayımla (${drafts.length} taslak: ${draftArticlesCount} yazı, ${draftQuizCount} soru)`
+        : '✅ Tümünü Yayımla (Bekleyen taslak yok)';
+    }
+
+    const filtered = articles.filter(a => {
+      if (editorStatusFilter === 'all') return true;
+      if (editorStatusFilter === 'quiz') return isQuizItem(a);
+      return a.status === editorStatusFilter;
+    });
     document.getElementById('editorArticlesList').innerHTML = filtered.length
       ? filtered.map(a => `
         <div class="card" style="padding:12px;">
           <div class="badge-row">
             ${a.status === 'published' ? '<span class="badge badge-verified">✓ Onaylı • Yayında</span>' : '<span class="badge badge-rumor">📝 Taslak (Gizli)</span>'}
             <span class="badge badge-scope">${escapeHtml(a.category)}</span>
-            ${a.isDemo ? '<span class="badge badge-demo">DEMO</span>' : ''}
+            ${isQuizItem(a) ? '<span class="badge badge-year">SORU</span>' : ''}
+            ${a.isDemo ? '<span class="badge badge-demo">ESKİ DEMO</span>' : ''}
           </div>
           <h4 style="font-family:var(--font-serif); margin:0 0 4px; font-size:16px;">${escapeHtml(a.title)}</h4>
           <p style="margin:0 0 10px; font-size:11.5px; color:var(--brown-600);">${escapeHtml(a.year)} • ${escapeHtml(a.scope)} • Kaynak: ${escapeHtml(a.sources)}</p>
@@ -1530,6 +1623,132 @@
       showToast('Demo içerikler DEMO etiketiyle Firestore’a aktarıldı!');
     } catch (err) {
       showToast('Aktarım hatası: ' + err.message);
+    }
+  }
+
+  async function saveDailyPackAsDrafts() {
+    if (!hasEditorWorkspaceAccess()) return;
+    const btn = document.getElementById('publishDailyPackBtn');
+    const resultEl = document.getElementById('dailyPackResult');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Taslak olarak yükleniyor...'; }
+    if (resultEl) resultEl.textContent = '';
+
+    try {
+      const resp = await fetch('./daily-pack-2026-12-22-full.json', { cache: 'no-store' });
+      if (!resp.ok) throw new Error('Günlük paket dosyası okunamadı.');
+      const pack = await resp.json();
+      const items = Array.isArray(pack.items) ? pack.items : [];
+
+      const existingTitles = new Set(articles.map(a => String(a.title || '').trim().toLocaleLowerCase('tr-TR')));
+      let addedArticles = 0;
+      let addedQuiz = 0;
+      let skipped = 0;
+
+      for (const item of items) {
+        const key = String(item.title || '').trim().toLocaleLowerCase('tr-TR');
+        if (!key || existingTitles.has(key)) {
+          skipped++;
+          continue;
+        }
+        const isQuiz = item.type === 'quiz' || item.category === 'Soru-Cevap';
+        const payload = {
+          type: isQuiz ? 'quiz' : 'article',
+          title: item.title,
+          category: item.category,
+          scope: item.scope,
+          year: item.year,
+          date: item.date,
+          verification: item.verification || 'verified',
+          presetArt: item.presetArt || 'manuscript',
+          imageUrl: item.imageUrl || '',
+          summary: item.summary,
+          body: item.body,
+          sources: item.sources,
+          isDemo: false,
+          status: 'draft'
+        };
+        if (isQuiz) {
+          payload.options = Array.isArray(item.options) ? item.options : [];
+          payload.correct = Number(item.correct ?? 0);
+          payload.explanation = item.explanation || item.body || '';
+        }
+
+        if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
+          await window.TariheAtifFirebase.saveArticle(payload, null);
+        } else {
+          articles.unshift({ id: 'preview-draft-' + Date.now() + '-' + (addedArticles + addedQuiz), ...payload });
+        }
+        existingTitles.add(key);
+        if (isQuiz) addedQuiz++; else addedArticles++;
+      }
+
+      if (firebaseConfigured && isServerVerifiedEditor) {
+        await syncFromFirestore();
+      }
+      renderEditorDashboard();
+      renderHome();
+      renderArchive();
+      renderQuiz();
+
+      const totalAdded = addedArticles + addedQuiz;
+      const targetLabel = (firebaseConfigured && isServerVerifiedEditor)
+        ? 'Firestore’a TASLAK olarak kaydedildi (henüz yayımlanmadı)'
+        : 'ön izleme belleğine taslak olarak eklendi (Firebase girişi yok)';
+      const summaryText = `✓ ${totalAdded} yeni kayıt (${addedArticles} yazı, ${addedQuiz} soru) ${targetLabel}${skipped ? `. ${skipped} tekrar eden kayıt atlandı.` : '.'}`;
+      if (resultEl) resultEl.textContent = summaryText;
+      showToast(summaryText);
+    } catch (err) {
+      const msg = 'Taslak yükleme hatası: ' + (err && err.message ? err.message : err);
+      if (resultEl) resultEl.textContent = msg;
+      showToast(msg);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '📥 22 Aralık Paketini Taslak Olarak Yükle'; }
+    }
+  }
+
+  async function publishAllDrafts() {
+    if (!hasEditorWorkspaceAccess()) return;
+    const drafts = articles.filter(a => a.status === 'draft');
+    const resultEl = document.getElementById('dailyPackResult');
+    if (!drafts.length) {
+      showToast('Yayımlanacak taslak bulunmuyor.');
+      return;
+    }
+
+    const btn = document.getElementById('publishAllDraftsBtn');
+    if (btn) { btn.disabled = true; btn.textContent = `⏳ Yayımlanıyor (0/${drafts.length})...`; }
+
+    let publishedArticles = 0;
+    let publishedQuiz = 0;
+    try {
+      for (let i = 0; i < drafts.length; i++) {
+        const d = drafts[i];
+        if (btn) btn.textContent = `⏳ Yayımlanıyor (${i + 1}/${drafts.length})...`;
+        if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
+          await window.TariheAtifFirebase.updateArticleStatus(d.id, 'published');
+        } else {
+          d.status = 'published';
+        }
+        if (isQuizItem(d)) publishedQuiz++; else publishedArticles++;
+      }
+
+      if (firebaseConfigured && isServerVerifiedEditor) {
+        await syncFromFirestore();
+      }
+      renderEditorDashboard();
+      renderHome();
+      renderArchive();
+      renderQuiz();
+
+      const msg = `✓ Tüm taslaklar yayımlandı: ${publishedArticles} yazı + ${publishedQuiz} soru.`;
+      if (resultEl) resultEl.textContent = msg;
+      showToast(msg);
+    } catch (err) {
+      const msg = 'Toplu yayınlama hatası: ' + (err && err.message ? err.message : err);
+      if (resultEl) resultEl.textContent = msg;
+      showToast(msg);
+    } finally {
+      renderEditorDashboard();
     }
   }
 

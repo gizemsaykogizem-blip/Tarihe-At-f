@@ -170,7 +170,7 @@ const TariheAtifFirebase = {
     for (const item of items) {
       await addDoc(articlesRef(), {
         ...item,
-        status: "published",
+        status: "draft",
         isDemo: true,
         createdAt: serverTimestamp()
       });
