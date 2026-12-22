@@ -765,8 +765,20 @@
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="artImageUrl">Veya Görsel URL (İsteğe bağlı)</label>
-                <input id="artImageUrl" class="input-field" type="url" placeholder="https://..." />
+                <label class="form-label" for="artImageUrl">Görsel URL (İsteğe bağlı)</label>
+                <input id="artImageUrl" class="input-field" type="text" placeholder="https://... veya aşağıdan yükle" oninput="updateEditorImagePreview()" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="artImageFileInput">Telefon / Bilgisayardan Görsel Yükle (Otomatik Sıkıştırılır)</label>
+              <input id="artImageFileInput" class="input-field" type="file" accept="image/*" style="padding:8px; background:#fff;" onchange="handleEditorImageUpload(event)" />
+              <div id="artImageUploadStatus" style="margin-top:4px; font-size:11.5px; color:var(--brown-600);"></div>
+              <div id="artImagePreviewWrap" style="display:none; margin-top:8px; border:1px solid var(--border-hairline); border-radius:10px; overflow:hidden; background:#241711;">
+                <img id="artImagePreviewImg" src="" alt="Görsel önizleme" style="width:100%; max-height:170px; object-fit:cover; display:block;" />
+                <div style="padding:6px 8px; display:flex; justify-content:flex-end; background:var(--cream-light);">
+                  <button type="button" class="btn-danger" style="padding:4px 10px; font-size:11.5px;" onclick="clearEditorImage()">Görseli Kaldır</button>
+                </div>
               </div>
             </div>
 
@@ -1592,6 +1604,7 @@
     document.getElementById('artSources').value = a.sources;
     document.getElementById('editorFormTitle').textContent = '✏️ İçeriği Düzenle';
     document.getElementById('cancelEditBtn').style.display = 'block';
+    updateEditorImagePreview();
     document.querySelector('.main-content').scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1601,6 +1614,97 @@
     document.getElementById('editorFormTitle').textContent = '✍️ Yeni Tarihî İçerik Oluştur';
     document.getElementById('cancelEditBtn').style.display = 'none';
     document.getElementById('artDate').value = new Date().toISOString().split('T')[0];
+    clearEditorImage(true);
+  }
+
+  function updateEditorImagePreview() {
+    const urlInput = document.getElementById('artImageUrl');
+    const wrap = document.getElementById('artImagePreviewWrap');
+    const img = document.getElementById('artImagePreviewImg');
+    if (!urlInput || !wrap || !img) return;
+    const val = urlInput.value.trim();
+    if (val && (val.startsWith('https://') || val.startsWith('http://') || val.startsWith('data:image/'))) {
+      img.src = val;
+      wrap.style.display = 'block';
+    } else {
+      img.src = '';
+      wrap.style.display = 'none';
+    }
+  }
+
+  function clearEditorImage(silent = false) {
+    const urlInput = document.getElementById('artImageUrl');
+    const fileInput = document.getElementById('artImageFileInput');
+    const statusEl = document.getElementById('artImageUploadStatus');
+    if (!silent && urlInput) urlInput.value = '';
+    if (fileInput) fileInput.value = '';
+    if (statusEl) statusEl.textContent = '';
+    updateEditorImagePreview();
+  }
+
+  async function compressImageToDataUrl(file) {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Görsel okunamadı.'));
+      reader.readAsDataURL(file);
+    });
+
+    const img = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('Geçerli bir görsel dosyası değil.'));
+      image.src = dataUrl;
+    });
+
+    const renderCompressed = (maxW, quality) => {
+      const scale = Math.min(1, maxW / Math.max(1, img.width));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#3B181C';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      return canvas.toDataURL('image/jpeg', quality);
+    };
+
+    let out = renderCompressed(960, 0.76);
+    if (out.length > 260000) out = renderCompressed(760, 0.68);
+    if (out.length > 420000) out = renderCompressed(600, 0.60);
+    if (out.length > 700000) {
+      throw new Error('Görsel sıkıştırıldıktan sonra bile çok büyük. Daha küçük bir görsel seçin.');
+    }
+    return out;
+  }
+
+  async function handleEditorImageUpload(event) {
+    const file = event && event.target && event.target.files ? event.target.files[0] : null;
+    const statusEl = document.getElementById('artImageUploadStatus');
+    const urlInput = document.getElementById('artImageUrl');
+    if (!file) return;
+
+    if (!file.type || !file.type.startsWith('image/')) {
+      showToast('Lütfen bir görsel dosyası (JPG, PNG, WebP) seçin.');
+      if (statusEl) statusEl.textContent = 'Geçersiz dosya türü.';
+      return;
+    }
+
+    if (statusEl) statusEl.textContent = '⏳ Görsel optimize ediliyor...';
+    try {
+      const compressed = await compressImageToDataUrl(file);
+      if (urlInput) urlInput.value = compressed;
+      updateEditorImagePreview();
+      const kb = Math.round((compressed.length * 0.75) / 1024);
+      if (statusEl) statusEl.textContent = `✓ Görsel hazır (~${kb} KB). Kaydettiğinde Firestore’a kalıcı olarak eklenir.`;
+      showToast('Görsel yüklendi ve sıkıştırıldı ✓');
+    } catch (err) {
+      const msg = err && err.message ? err.message : 'Görsel işlenemedi.';
+      if (statusEl) statusEl.textContent = '⚠️ ' + msg;
+      showToast(msg);
+    }
   }
 
   async function togglePublishStatus(id, newStatus) {
