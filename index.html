@@ -256,6 +256,21 @@
       border: 1px dashed var(--amber-rumor);
     }
 
+    .card-figure {
+      background: linear-gradient(180deg, #FCF9F2 0%, #F3E9D6 100%);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 6px 16px rgba(59, 24, 28, 0.10);
+    }
+    .card-figure .card-media {
+      aspect-ratio: 16 / 9;
+      height: auto;
+      background: #3B181C;
+    }
+
+    .badge-figure-sultan { background: #3B181C; color: var(--gold-bright); border: 1px solid var(--gold); }
+    .badge-figure-prominent { background: var(--gold-soft); color: var(--brown-900); border: 1px solid var(--gold); }
+    .badge-figure-lesser { background: #EFE7DA; color: var(--brown-800); border: 1px solid var(--brown-400); }
+
     .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 9px; }
 
     .badge {
@@ -375,14 +390,16 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 440px; background: rgba(36, 23, 17, 0.98);
-      border-top: 1.5px solid var(--gold); display: grid; grid-template-columns: repeat(5, 1fr);
+      border-top: 1.5px solid var(--gold); display: flex; justify-content: space-around; align-items: center;
       padding: 6px 4px 10px; z-index: 45; backdrop-filter: blur(8px);
     }
 
     .nav-btn {
+      flex: 1; min-width: 0;
       background: none; border: none; color: var(--cream-dark); opacity: 0.7;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10px; font-weight: 600; cursor: pointer; padding: 4px 2px;
+      font-size: 9.5px; font-weight: 600; cursor: pointer; padding: 4px 2px;
+      white-space: nowrap;
     }
     .nav-btn .nav-icon { font-size: 18px; line-height: 1; }
     .nav-btn.active { color: var(--gold-bright); opacity: 1; }
@@ -445,12 +462,12 @@
   <header class="masthead">
     <div class="masthead-top-strip">
       <span id="backendStatusMini">🟢 Tarih Arşivi</span>
-      <button id="headerRoleBadge" class="role-pill" onclick="switchTab('editor')">
-        👤 Okuyucu Modu
+      <button id="headerRoleBadge" class="role-pill" style="display:none;" onclick="switchTab('editor')">
+        ✒️ Yetkili Editör
       </button>
     </div>
     <div class="brand-row">
-      <div class="brand-left" onclick="switchTab('home')" style="cursor:pointer;">
+      <div class="brand-left" onclick="handleBrandTap()" style="cursor:pointer;">
         <div class="logo-wrap" aria-label="Tarihe Atıf Antik Saat Logosu">
           <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="32" cy="10" r="4" stroke="#856114" stroke-width="2.2"/>
@@ -558,6 +575,8 @@
         <button class="chip" data-cat="Tarihten Hikâyeler" onclick="setArchiveCategory('Tarihten Hikâyeler', this)">Hikâyeler</button>
         <button class="chip" data-cat="Tarihin Dedikodusu" onclick="setArchiveCategory('Tarihin Dedikodusu', this)">Dedikodu</button>
         <button class="chip" data-cat="Tarihî Kişiler" onclick="setArchiveCategory('Tarihî Kişiler', this)">Tarihî Kişiler</button>
+        <button class="chip" data-cat="Osmanlı Padişahları" onclick="setArchiveCategory('Osmanlı Padişahları', this)">Padişahlar</button>
+        <button class="chip" data-cat="Türk Tarihî Şahsiyetleri" onclick="setArchiveCategory('Türk Tarihî Şahsiyetleri', this)">Türk Şahsiyetleri</button>
         <button class="chip" data-cat="Savaşlar" onclick="setArchiveCategory('Savaşlar', this)">Savaşlar</button>
         <button class="chip" data-cat="Antlaşmalar" onclick="setArchiveCategory('Antlaşmalar', this)">Antlaşmalar</button>
         <button class="chip" data-cat="Medeniyetler" onclick="setArchiveCategory('Medeniyetler', this)">Medeniyetler</button>
@@ -566,6 +585,33 @@
       </div>
 
       <div id="archiveList"></div>
+    </section>
+
+    <!-- 2.5. PADİŞAHLAR & ŞAHSİYETLER -->
+    <section id="view-figures" class="view-section">
+      <div class="section-header" style="margin-top: 4px;">
+        <h3 class="section-title">👑 Şahsiyetler</h3>
+        <span style="font-size:11px; color:var(--brown-600);" id="figuresCountLabel">0 şahsiyet</span>
+      </div>
+
+      <div class="today-banner" style="padding:14px 16px; margin-bottom:14px;">
+        <div class="today-label">OSMANLI &amp; TÜRK TARİHİ PORTRESİ</div>
+        <h2 class="today-date-title" style="font-size:20px; margin-bottom:4px;">Padişahlar ve İz Bırakan İsimler</h2>
+        <p class="today-sub">Osmanlı padişahlarından daha az bilinen bilim, sanat ve düşünce insanlarına; kısa biyografiler ve özgün illüstrasyonlar.</p>
+      </div>
+
+      <div class="form-group">
+        <input type="search" id="figuresSearchInput" class="input-field" placeholder="Padişah, şahsiyet, dönem veya kaynak ara..." oninput="renderFigures()" />
+      </div>
+
+      <div class="filter-strip" id="figuresRoleFilters">
+        <button class="chip active" data-role="all" onclick="setFiguresRoleFilter('all', this)">Tümü</button>
+        <button class="chip" data-role="sultan" onclick="setFiguresRoleFilter('sultan', this)">👑 Osmanlı Padişahları</button>
+        <button class="chip" data-role="prominent" onclick="setFiguresRoleFilter('prominent', this)">⭐ Önemli İsimler</button>
+        <button class="chip" data-role="lesser-known" onclick="setFiguresRoleFilter('lesser-known', this)">📜 Az Bilinenler</button>
+      </div>
+
+      <div id="figuresList"></div>
     </section>
 
     <!-- 3. TARİH TESTİ -->
@@ -724,11 +770,13 @@
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
               <div class="form-group">
                 <label class="form-label" for="artCategory">Kategori *</label>
-                <select id="artCategory" class="select-field">
+                <select id="artCategory" class="select-field" onchange="toggleFigureRoleField()">
                   <option value="Bugün Tarihte">Bugün Tarihte</option>
                   <option value="100 Yıl Önce Bugün">100 Yıl Önce Bugün</option>
                   <option value="Tarihten Hikâyeler">Tarihten Hikâyeler</option>
                   <option value="Tarihin Dedikodusu">Tarihin Dedikodusu</option>
+                  <option value="Osmanlı Padişahları">Osmanlı Padişahları</option>
+                  <option value="Türk Tarihî Şahsiyetleri">Türk Tarihî Şahsiyetleri</option>
                   <option value="Tarihî Kişiler">Tarihî Kişiler</option>
                   <option value="Savaşlar">Savaşlar</option>
                   <option value="Antlaşmalar">Antlaşmalar</option>
@@ -745,6 +793,15 @@
                   <option value="Dünya Tarihi">Dünya Tarihi</option>
                 </select>
               </div>
+            </div>
+
+            <div class="form-group" id="artFigureRoleWrap" style="display:none;">
+              <label class="form-label" for="artFigureRole">Şahsiyet Grubu</label>
+              <select id="artFigureRole" class="select-field">
+                <option value="sultan">👑 Osmanlı Padişahı</option>
+                <option value="prominent">⭐ Önemli İsim</option>
+                <option value="lesser-known">📜 Az Bilinen İsim</option>
+              </select>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -835,6 +892,7 @@
           <button class="chip active" onclick="setEditorFilter('all', this)">Tümü</button>
           <button class="chip" onclick="setEditorFilter('published', this)">Yayında</button>
           <button class="chip" onclick="setEditorFilter('draft', this)">Taslaklar</button>
+          <button class="chip" onclick="setEditorFilter('figure', this)">Şahsiyetler</button>
           <button class="chip" onclick="setEditorFilter('quiz', this)">Soru-Cevap</button>
         </div>
 
@@ -852,13 +910,16 @@
     <button class="nav-btn" id="nav-archive" onclick="switchTab('archive')">
       <span class="nav-icon">📜</span><span>Arşiv</span>
     </button>
+    <button class="nav-btn" id="nav-figures" onclick="switchTab('figures')">
+      <span class="nav-icon">👑</span><span>Şahsiyetler</span>
+    </button>
     <button class="nav-btn" id="nav-quiz" onclick="switchTab('quiz')">
       <span class="nav-icon">🧭</span><span>Test</span>
     </button>
     <button class="nav-btn" id="nav-favorites" onclick="switchTab('favorites')">
       <span class="nav-icon">🔖</span><span>Favoriler</span>
     </button>
-    <button class="nav-btn" id="nav-editor" onclick="switchTab('editor')">
+    <button class="nav-btn" id="nav-editor" style="display:none;" onclick="switchTab('editor')">
       <span class="nav-icon">✒️</span><span>Editör</span>
     </button>
   </nav>
@@ -1076,10 +1137,26 @@
 
   let homeScopeFilter = 'Tümü';
   let archiveCatFilter = 'Tümü';
+  let figuresRoleFilter = 'all';
   let editorStatusFilter = 'all';
   let quizIndex = 0;
   let quizScore = 0;
   let quizAnswered = false;
+  let brandTapCount = 0;
+  let brandTapTimer = null;
+
+  function handleBrandTap() {
+    brandTapCount++;
+    clearTimeout(brandTapTimer);
+    if (brandTapCount >= 5) {
+      brandTapCount = 0;
+      switchTab('editor');
+      showToast('Editör giriş ekranı açıldı');
+      return;
+    }
+    brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2500);
+    switchTab('home');
+  }
 
   function loadLocalFavorites() {
     try {
@@ -1122,6 +1199,7 @@
       updateRoleUI();
       renderHome();
       renderArchive();
+      renderFigures();
       renderFavorites();
     });
   }
@@ -1203,8 +1281,29 @@
     return a && (a.type === 'quiz' || a.category === 'Soru-Cevap');
   }
 
+  function isFigureItem(a) {
+    return a && (
+      a.type === 'figure' ||
+      a.category === 'Osmanlı Padişahları' ||
+      a.category === 'Türk Tarihî Şahsiyetleri'
+    );
+  }
+
+  function getFigureRoleMeta(a) {
+    const role = a && a.figureRole
+      ? a.figureRole
+      : (a && a.category === 'Osmanlı Padişahları' ? 'sultan' : 'lesser-known');
+    if (role === 'sultan') return { key: 'sultan', label: '👑 Osmanlı Padişahı', cls: 'badge-figure-sultan' };
+    if (role === 'prominent') return { key: 'prominent', label: '⭐ Önemli İsim', cls: 'badge-figure-prominent' };
+    return { key: 'lesser-known', label: '📜 Az Bilinen İsim', cls: 'badge-figure-lesser' };
+  }
+
   function getPublishedArticles() {
     return articles.filter(a => a.status === 'published' && !isQuizItem(a));
+  }
+
+  function getPublishedFigures() {
+    return articles.filter(a => a.status === 'published' && !isQuizItem(a) && isFigureItem(a));
   }
 
   function getActiveQuizQuestions() {
@@ -1222,21 +1321,31 @@
 
   function renderArticleCard(article, variant = 'standard') {
     const isFav = favorites.includes(article.id);
-    let extraClass = variant === 'newspaper' ? 'card-newspaper' : (variant === 'gossip' ? 'card-gossip' : '');
+    const resolvedVariant = isFigureItem(article) ? 'figure' : variant;
+    let extraClass = resolvedVariant === 'newspaper'
+      ? 'card-newspaper'
+      : (resolvedVariant === 'gossip' ? 'card-gossip' : (resolvedVariant === 'figure' ? 'card-figure' : ''));
+
+    const figureBadge = isFigureItem(article)
+      ? (() => {
+          const fm = getFigureRoleMeta(article);
+          return `<span class="badge ${fm.cls}">${fm.label}</span>`;
+        })()
+      : '';
 
     const verificationBadge = article.verification === 'rumor'
       ? `<span class="badge badge-rumor">⚠️ Doğrulanmamış Rivayet</span>`
       : `<span class="badge badge-verified">✓ Kayıtlı Bilgi</span>`;
 
     const mediaHtml = article.imageUrl
-      ? `<div class="card-media"><img src="${escapeHtml(article.imageUrl)}" alt="${escapeHtml(article.title)}" onerror="this.parentElement.innerHTML = getIllustrationSVG('${article.presetArt || 'manuscript'}')" /></div>`
-      : `<div class="card-media">${getIllustrationSVG(article.presetArt || 'manuscript')}</div>`;
+      ? `<div class="card-media"><img src="${escapeHtml(article.imageUrl)}" alt="${escapeHtml(article.title)}" onerror="this.parentElement.innerHTML = getIllustrationSVG('${article.presetArt || (isFigureItem(article) ? 'ottoman' : 'manuscript')}')" /></div>`
+      : `<div class="card-media">${getIllustrationSVG(article.presetArt || (isFigureItem(article) ? 'ottoman' : 'manuscript'))}</div>`;
 
     return `
       <article class="card ${extraClass}">
         <div class="badge-row">
           <span class="badge badge-year">${escapeHtml(article.year)}</span>
-          <span class="badge badge-scope">${escapeHtml(article.scope)}</span>
+          ${figureBadge || `<span class="badge badge-scope">${escapeHtml(article.scope)}</span>`}
           ${verificationBadge}
         </div>
         ${mediaHtml}
@@ -1315,8 +1424,40 @@
 
     document.getElementById('archiveCountLabel').textContent = `${list.length} onaylı yazı`;
     document.getElementById('archiveList').innerHTML = list.length
-      ? list.map(a => renderArticleCard(a, a.category === '100 Yıl Önce Bugün' ? 'newspaper' : (a.category === 'Tarihin Dedikodusu' ? 'gossip' : 'standard'))).join('')
+      ? list.map(a => renderArticleCard(a, a.category === '100 Yıl Önce Bugün' ? 'newspaper' : (a.category === 'Tarihin Dedikodusu' ? 'gossip' : (isFigureItem(a) ? 'figure' : 'standard')))).join('')
       : `<div class="empty-state">Aradığınız kriterlere uygun yayınlanmış kayıt bulunamadı.</div>`;
+  }
+
+  function setFiguresRoleFilter(role, btn) {
+    figuresRoleFilter = role;
+    document.querySelectorAll('#figuresRoleFilters .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderFigures();
+  }
+
+  function renderFigures() {
+    const listEl = document.getElementById('figuresList');
+    const countEl = document.getElementById('figuresCountLabel');
+    if (!listEl || !countEl) return;
+
+    const qInput = document.getElementById('figuresSearchInput');
+    const query = (qInput && qInput.value ? qInput.value : '').trim().toLowerCase();
+
+    const list = getPublishedFigures().filter(a => {
+      const fm = getFigureRoleMeta(a);
+      const roleMatch = figuresRoleFilter === 'all' || fm.key === figuresRoleFilter;
+      const qMatch = !query
+        || String(a.title || '').toLowerCase().includes(query)
+        || String(a.summary || '').toLowerCase().includes(query)
+        || String(a.year || '').toLowerCase().includes(query)
+        || String(a.sources || '').toLowerCase().includes(query);
+      return roleMatch && qMatch;
+    });
+
+    countEl.textContent = `${list.length} şahsiyet`;
+    listEl.innerHTML = list.length
+      ? list.map(a => renderArticleCard(a, 'figure')).join('')
+      : `<div class="empty-state"><div style="font-size:30px; margin-bottom:6px;">👑</div><strong style="display:block; margin-bottom:4px;">Bu filtrede henüz yayınlanmış şahsiyet yok</strong><p style="font-size:12.5px; margin:0;">Yeni şahsiyet paketleri eklendikçe Osmanlı padişahları ve Türk tarihinin iz bırakan isimleri burada yer alacak.</p></div>`;
   }
 
   function openArticleModal(id) {
@@ -1341,6 +1482,7 @@
       </div>
       <div class="badge-row">
         <span class="badge badge-year">${escapeHtml(article.year)}</span>
+        ${isFigureItem(article) ? (() => { const fm = getFigureRoleMeta(article); return `<span class="badge ${fm.cls}">${fm.label}</span>`; })() : ''}
         ${article.verification === 'rumor' ? '<span class="badge badge-rumor">⚠️ Doğrulanmamış Rivayet</span>' : '<span class="badge badge-verified">✓ Kayıtlı Bilgi</span>'}
         <button class="btn-icon ${isFav ? 'fav-active' : ''}" style="margin-left:auto;" onclick="toggleFavorite('${article.id}', true)">${isFav ? '★' : '☆'}</button>
       </div>
@@ -1376,7 +1518,7 @@
       localStorage.setItem(STORAGE_KEY_LOCAL_FAVS, JSON.stringify(favorites));
     }
 
-    renderHome(); renderArchive(); renderFavorites();
+    renderHome(); renderArchive(); renderFigures(); renderFavorites();
     if (refreshModal) openArticleModal(id);
   }
 
@@ -1428,14 +1570,19 @@
   // EDİTÖR PANELİ & GÜVENLİ YETKİLENDİRME
   function updateRoleUI() {
     const pill = document.getElementById('headerRoleBadge');
+    const navEditor = document.getElementById('nav-editor');
     const authGate = document.getElementById('editorAuthGate');
     const dash = document.getElementById('editorDashboard');
     const modeBanner = document.getElementById('editorModeBanner');
     const badgeStatus = document.getElementById('editorBadgeStatus');
 
     if (firebaseConfigured && isServerVerifiedEditor) {
-      pill.textContent = '✒️ Yetkili Editör';
-      pill.classList.add('editor-active');
+      if (pill) {
+        pill.style.display = 'inline-flex';
+        pill.textContent = '✒️ Yetkili Editör';
+        pill.classList.add('editor-active');
+      }
+      if (navEditor) navEditor.style.display = 'flex';
       authGate.style.display = 'none';
       dash.style.display = 'block';
       modeBanner.className = 'status-strip online';
@@ -1444,8 +1591,12 @@
       badgeStatus.textContent = 'FİREBASE YETKİLİ EDİTÖR';
       renderEditorDashboard();
     } else if (!firebaseConfigured && isLocalUiPreviewEditor) {
-      pill.textContent = '👁️ Arayüz Ön İzleme';
-      pill.classList.remove('editor-active');
+      if (pill) {
+        pill.style.display = 'inline-flex';
+        pill.textContent = '👁️ Arayüz Ön İzleme';
+        pill.classList.remove('editor-active');
+      }
+      if (navEditor) navEditor.style.display = 'flex';
       authGate.style.display = 'none';
       dash.style.display = 'block';
       modeBanner.className = 'status-strip offline';
@@ -1454,8 +1605,12 @@
       badgeStatus.textContent = 'GÜVENLİKSİZ YEREL ÖN İZLEME';
       renderEditorDashboard();
     } else {
-      pill.textContent = '👤 Okuyucu Modu';
-      pill.classList.remove('editor-active');
+      // Okuyucu modunda Editör rozeti ve sekmesi tamamen gizlidir
+      if (pill) {
+        pill.style.display = 'none';
+        pill.classList.remove('editor-active');
+      }
+      if (navEditor) navEditor.style.display = 'none';
       authGate.style.display = 'block';
       dash.style.display = 'none';
     }
@@ -1493,6 +1648,7 @@
     }
     resetEditorForm();
     updateRoleUI();
+    switchTab('home');
     showToast('Okuyucu moduna dönüldü');
   }
 
@@ -1526,6 +1682,7 @@
     const filtered = articles.filter(a => {
       if (editorStatusFilter === 'all') return true;
       if (editorStatusFilter === 'quiz') return isQuizItem(a);
+      if (editorStatusFilter === 'figure') return isFigureItem(a);
       return a.status === editorStatusFilter;
     });
     document.getElementById('editorArticlesList').innerHTML = filtered.length
@@ -1534,6 +1691,7 @@
           <div class="badge-row">
             ${a.status === 'published' ? '<span class="badge badge-verified">✓ Onaylı • Yayında</span>' : '<span class="badge badge-rumor">📝 Taslak (Gizli)</span>'}
             <span class="badge badge-scope">${escapeHtml(a.category)}</span>
+            ${isFigureItem(a) ? '<span class="badge badge-figure-sultan">👑 ŞAHSİYET</span>' : ''}
             ${isQuizItem(a) ? '<span class="badge badge-year">SORU</span>' : ''}
             ${(!isQuizItem(a) && a.imageUrl) ? '<span class="badge badge-verified">🖼️ Görselli</span>' : ''}
             ${a.isDemo ? '<span class="badge badge-demo">ESKİ DEMO</span>' : ''}
@@ -1553,6 +1711,19 @@
         </div>
       `).join('')
       : `<div class="empty-state">Bu durumda kayıtlı içerik yok.</div>`;
+  }
+
+  function toggleFigureRoleField() {
+    const catEl = document.getElementById('artCategory');
+    const wrap = document.getElementById('artFigureRoleWrap');
+    const roleEl = document.getElementById('artFigureRole');
+    if (!catEl || !wrap) return;
+    const cat = catEl.value;
+    const isFig = cat === 'Osmanlı Padişahları' || cat === 'Türk Tarihî Şahsiyetleri';
+    wrap.style.display = isFig ? 'block' : 'none';
+    if (isFig && roleEl) {
+      roleEl.value = cat === 'Osmanlı Padişahları' ? 'sultan' : (roleEl.value === 'sultan' ? 'lesser-known' : roleEl.value);
+    }
   }
 
   async function saveArticleFromForm(targetStatus) {
@@ -1576,7 +1747,15 @@
       return;
     }
 
-    const payload = { title, category, scope, year, date, verification, presetArt, imageUrl, summary, body, sources, isDemo: false, status: targetStatus };
+    const isFigureCat = category === 'Osmanlı Padişahları' || category === 'Türk Tarihî Şahsiyetleri';
+    const figureRoleEl = document.getElementById('artFigureRole');
+    const payload = {
+      type: isFigureCat ? 'figure' : (category === 'Soru-Cevap' ? 'quiz' : 'article'),
+      title, category, scope, year, date, verification, presetArt, imageUrl, summary, body, sources, isDemo: false, status: targetStatus
+    };
+    if (isFigureCat) {
+      payload.figureRole = (figureRoleEl && figureRoleEl.value) ? figureRoleEl.value : (category === 'Osmanlı Padişahları' ? 'sultan' : 'lesser-known');
+    }
 
     if (firebaseConfigured && isServerVerifiedEditor && window.TariheAtifFirebase) {
       try {
@@ -1602,6 +1781,7 @@
     renderEditorDashboard();
     renderHome();
     renderArchive();
+    renderFigures();
   }
 
   function editArticle(id) {
@@ -1611,6 +1791,9 @@
     document.getElementById('editArticleId').value = a.id;
     document.getElementById('artTitle').value = a.title;
     document.getElementById('artCategory').value = a.category;
+    toggleFigureRoleField();
+    const roleEl = document.getElementById('artFigureRole');
+    if (roleEl && a.figureRole) roleEl.value = a.figureRole;
     document.getElementById('artScope').value = a.scope;
     document.getElementById('artYear').value = a.year;
     document.getElementById('artDate').value = a.date || '';
@@ -1632,6 +1815,7 @@
     document.getElementById('editorFormTitle').textContent = '✍️ Yeni Tarihî İçerik Oluştur';
     document.getElementById('cancelEditBtn').style.display = 'none';
     document.getElementById('artDate').value = new Date().toISOString().split('T')[0];
+    toggleFigureRoleField();
     clearEditorImage(true);
   }
 
@@ -1810,6 +1994,7 @@
       renderEditorDashboard();
       renderHome();
       renderArchive();
+      renderFigures();
     } catch (err) {
       showToast('Görsel kaydetme hatası: ' + (err && err.message ? err.message : err));
     }
@@ -1826,7 +2011,7 @@
       const a = articles.find(x => x.id === id);
       if (a) a.status = newStatus;
     }
-    renderEditorDashboard(); renderHome(); renderArchive();
+    renderEditorDashboard(); renderHome(); renderArchive(); renderFigures();
     showToast(newStatus === 'published' ? 'Onayla & Yayınla uygulandı' : 'Taslağa çekildi');
   }
 
@@ -1841,7 +2026,7 @@
     } else {
       articles = articles.filter(a => a.id !== id);
     }
-    renderEditorDashboard(); renderHome(); renderArchive(); renderFavorites();
+    renderEditorDashboard(); renderHome(); renderArchive(); renderFigures(); renderFavorites();
     showToast('Kayıt silindi');
   }
 
@@ -1850,7 +2035,7 @@
     try {
       await window.TariheAtifFirebase.seedDemoArticles(DEFAULT_ARTICLES);
       await syncFromFirestore();
-      renderEditorDashboard(); renderHome(); renderArchive();
+      renderEditorDashboard(); renderHome(); renderArchive(); renderFigures();
       showToast('Demo içerikler DEMO etiketiyle Firestore’a aktarıldı!');
     } catch (err) {
       showToast('Aktarım hatası: ' + err.message);
@@ -1951,16 +2136,17 @@
       const finalImageUrl = shouldAttachPackImage ? pendingDailyPackImageDataUrl : rawItemImageUrl;
       if (shouldAttachPackImage) packImageAttached = true;
 
+      const isFigure = item.type === 'figure' || rawCategory === 'Osmanlı Padişahları' || rawCategory === 'Türk Tarihî Şahsiyetleri';
       // Güvenlik: Yüklenen paket ne yazarsa yazsın DAİMA taslak (draft) kaydedilir
       const payload = {
-        type: isQuiz ? 'quiz' : 'article',
+        type: isQuiz ? 'quiz' : (isFigure ? 'figure' : 'article'),
         title: rawTitle,
         category: rawCategory,
         scope: rawScope,
         year: rawYear,
         date: rawDate,
         verification: item.verification === 'rumor' ? 'rumor' : 'verified',
-        presetArt: String(item.presetArt || (rawCategory === 'Tarihin Dedikodusu' ? 'gossip' : (rawCategory === '100 Yıl Önce Bugün' ? 'newspaper' : 'manuscript'))),
+        presetArt: String(item.presetArt || (isFigure ? 'ottoman' : (rawCategory === 'Tarihin Dedikodusu' ? 'gossip' : (rawCategory === '100 Yıl Önce Bugün' ? 'newspaper' : 'manuscript')))),
         imageUrl: finalImageUrl,
         summary: rawSummary,
         body: rawBody,
@@ -1968,6 +2154,13 @@
         isDemo: false,
         status: 'draft'
       };
+
+      if (isFigure) {
+        const rawRole = String(item.figureRole || '').trim();
+        payload.figureRole = (rawRole === 'sultan' || rawRole === 'prominent' || rawRole === 'lesser-known')
+          ? rawRole
+          : (rawCategory === 'Osmanlı Padişahları' ? 'sultan' : 'lesser-known');
+      }
 
       if (isQuiz) {
         payload.options = item.options.map(o => String(o).trim());
@@ -1992,13 +2185,14 @@
     renderEditorDashboard();
     renderHome();
     renderArchive();
+    renderFigures();
     renderQuiz();
 
     const totalAdded = addedArticles + addedQuiz;
     const targetLabel = (firebaseConfigured && isServerVerifiedEditor)
       ? 'Firestore’a TASLAK olarak kaydedildi (onayın olmadan yayımlanmadı)'
       : 'ön izleme belleğine taslak olarak eklendi (Firebase girişi yok)';
-    const parts = [`✓ ${label}: ${totalAdded} yeni kayıt (${addedArticles} yazı, ${addedQuiz} soru) ${targetLabel}.`];
+    const parts = [`✓ ${label}: ${totalAdded} yeni kayıt (${addedArticles} yazı/şahsiyet, ${addedQuiz} soru) ${targetLabel}.`];
     if (packImageAttached) {
       parts.push('Seçilen görsel ilk yeni yazıya eklendi.');
       clearDailyPackImage();
@@ -2127,9 +2321,10 @@
       renderEditorDashboard();
       renderHome();
       renderArchive();
+      renderFigures();
       renderQuiz();
 
-      const msg = `✓ Tüm taslaklar yayımlandı: ${publishedArticles} yazı + ${publishedQuiz} soru.`;
+      const msg = `✓ Tüm taslaklar yayımlandı: ${publishedArticles} yazı/şahsiyet + ${publishedQuiz} soru.`;
       if (resultEl) resultEl.textContent = msg;
       showToast(msg);
     } catch (err) {
@@ -2144,10 +2339,13 @@
   function switchTab(tabName) {
     document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-    document.getElementById(`view-${tabName}`).classList.add('active');
-    document.getElementById(`nav-${tabName}`).classList.add('active');
+    const sec = document.getElementById(`view-${tabName}`);
+    if (sec) sec.classList.add('active');
+    const navBtn = document.getElementById(`nav-${tabName}`);
+    if (navBtn) navBtn.classList.add('active');
     if (tabName === 'home') renderHome();
     if (tabName === 'archive') renderArchive();
+    if (tabName === 'figures') renderFigures();
     if (tabName === 'quiz') renderQuiz();
     if (tabName === 'favorites') renderFavorites();
     if (tabName === 'editor') updateRoleUI();
@@ -2173,6 +2371,17 @@
   updateConnectionIndicators();
   updateRoleUI();
   renderHome();
+  renderFigures();
+
+  // Gizli sahip erişimi: URL #editor veya ?editor=1 ile doğrudan giriş ekranını açar
+  (function checkDiscreetEditorEntry() {
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      if (window.location.hash === '#editor' || params.get('editor') === '1') {
+        switchTab('editor');
+      }
+    } catch (e) {}
+  })();
 </script>
 </body>
 </html>
