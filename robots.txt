@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gizemsaykogizem-blip.github.io/Tarihe-At-f/sitemap.xml
