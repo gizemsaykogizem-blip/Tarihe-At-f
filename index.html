@@ -367,6 +367,26 @@
     .btn-quiz-share:hover { border-color: var(--gold); color: var(--brown-900); background: var(--gold-soft); }
     .btn-quiz-share svg { width: 13px; height: 13px; }
 
+    .loading-card {
+      background: var(--cream-light); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .skel-bar {
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--cream-dark) 25%, #F6F0E4 50%, var(--cream-dark) 75%);
+      background-size: 200% 100%;
+      animation: skelShimmer 1.35s ease-in-out infinite;
+    }
+    .skel-media { height: 126px; width: 100%; margin-bottom: 10px; border-radius: var(--radius-md); }
+    .skel-title { height: 18px; width: 78%; margin-bottom: 8px; }
+    .skel-line { height: 12px; width: 95%; margin-bottom: 6px; }
+    .skel-line.short { width: 62%; margin-bottom: 0; }
+    @keyframes skelShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
     .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
     .quick-box {
       background: var(--cream-light); border: 1px solid var(--gold); border-radius: var(--radius-md);
@@ -1004,6 +1024,7 @@
 
   // DEMO VERİLER (isDemo: true korunarak muhafaza edildi)
   const STORAGE_KEY_LOCAL_FAVS = 'tarihe_atif_local_favs_v2';
+  const STORAGE_KEY_LATEST_CACHE = 'tarihe_atif_latest_cache_v1';
 
   const DEFAULT_ARTICLES = [
     {
@@ -1177,7 +1198,8 @@
   ];
 
   // DURUM YÖNETİMİ
-  let articles = JSON.parse(JSON.stringify(DEFAULT_ARTICLES));
+  let articles = [];
+  let isInitialCloudLoading = true;
   let favorites = [];
   let firebaseConfigured = false;
   let currentFirebaseUser = null;
@@ -1218,12 +1240,75 @@
     return firebaseConfigured ? isServerVerifiedEditor : isLocalUiPreviewEditor;
   }
 
+  function buildCacheSnapshot(list) {
+    const pub = (list || [])
+      .filter(a => a && a.status === 'published')
+      .slice()
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const picked = [];
+    const seenIds = new Set();
+    const perCat = {};
+    for (const item of pub) {
+      const cat = item.category || 'other';
+      const limit = cat === 'Soru-Cevap' ? 10 : (cat === 'Osmanlı Padişahları' || cat === 'Türk Tarihî Şahsiyetleri' ? 4 : 3);
+      perCat[cat] = perCat[cat] || 0;
+      if (perCat[cat] < limit && !seenIds.has(item.id)) {
+        seenIds.add(item.id);
+        perCat[cat]++;
+        picked.push(item);
+      }
+    }
+    return picked;
+  }
+
+  function saveLatestCache(list) {
+    try {
+      const snapshot = buildCacheSnapshot(list);
+      if (!snapshot.length) return;
+      try {
+        localStorage.setItem(STORAGE_KEY_LATEST_CACHE, JSON.stringify({ savedAt: Date.now(), items: snapshot }));
+      } catch (quotaErr) {
+        // Depolama kotası dolarsa daha az sayıda görselli kayıt tut
+        const compact = snapshot.slice(0, 14);
+        try {
+          localStorage.setItem(STORAGE_KEY_LATEST_CACHE, JSON.stringify({ savedAt: Date.now(), items: compact }));
+        } catch (quotaErr2) {
+          const textOnly = snapshot.map(it => ({ ...it, imageUrl: '' }));
+          localStorage.setItem(STORAGE_KEY_LATEST_CACHE, JSON.stringify({ savedAt: Date.now(), items: textOnly }));
+        }
+      }
+    } catch (e) {}
+  }
+
+  function loadCachedArticles() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_LATEST_CACHE);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+        articles = parsed.items;
+        isInitialCloudLoading = false;
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function loadingSkeletonCard() {
+    return `<div class="loading-card" aria-label="İçerikler yükleniyor"><div class="skel-bar skel-media"></div><div class="skel-bar skel-title"></div><div class="skel-bar skel-line"></div><div class="skel-bar skel-line short"></div></div>`;
+  }
+
   // FIREBASE KÖPRÜ ENTEGRASYONU (Dürüst durum takibi)
   function connectFirebaseBridge() {
     const fb = window.TariheAtifFirebase;
     if (!fb || !fb.isConfigured()) {
       firebaseConfigured = false;
+      if (articles.length === 0) {
+        articles = JSON.parse(JSON.stringify(DEFAULT_ARTICLES));
+      }
+      isInitialCloudLoading = false;
       updateConnectionIndicators();
+      renderHome(); renderArchive(); renderFigures();
       return;
     }
 
@@ -1261,16 +1346,22 @@
       const cloudArticles = await fb.fetchArticles(isServerVerifiedEditor);
       if (cloudArticles && cloudArticles.length > 0) {
         articles = cloudArticles.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        saveLatestCache(articles);
       } else {
         // Firestore henüz boşsa mevcut demo içerikleri açıkça DEMO olarak göster
         articles = JSON.parse(JSON.stringify(DEFAULT_ARTICLES));
       }
+      isInitialCloudLoading = false;
 
       if (currentFirebaseUser) {
         favorites = await fb.fetchUserFavorites(currentFirebaseUser.uid);
       }
       openSharedHashIfReady();
     } catch (err) {
+      if (articles.length === 0) {
+        articles = JSON.parse(JSON.stringify(DEFAULT_ARTICLES));
+      }
+      isInitialCloudLoading = false;
       showToast("Firestore verisi alınırken hata oluştu.");
       console.error(err);
     }
@@ -1418,6 +1509,17 @@
   }
 
   function renderHome() {
+    if (isInitialCloudLoading && articles.length === 0) {
+      const skel = loadingSkeletonCard();
+      document.getElementById('homeTodayList').innerHTML = skel;
+      document.getElementById('homeCenturyList').innerHTML = skel;
+      document.getElementById('homeStoriesList').innerHTML = skel;
+      document.getElementById('homeGossipList').innerHTML = skel;
+      const topicsEl = document.getElementById('homeTopicsList');
+      if (topicsEl) topicsEl.innerHTML = skel;
+      return;
+    }
+
     const pub = getPublishedArticles().filter(a => homeScopeFilter === 'Tümü' ? true : a.scope === homeScopeFilter);
     const todayItems = pub.filter(a => a.category === 'Bugün Tarihte');
     const centuryItems = pub.filter(a => a.category === '100 Yıl Önce Bugün');
@@ -1475,10 +1577,12 @@
       return catMatch && qMatch;
     });
 
-    document.getElementById('archiveCountLabel').textContent = `${list.length} onaylı yazı`;
-    document.getElementById('archiveList').innerHTML = list.length
-      ? list.map(a => renderArticleCard(a, a.category === '100 Yıl Önce Bugün' ? 'newspaper' : (a.category === 'Tarihin Dedikodusu' ? 'gossip' : (isFigureItem(a) ? 'figure' : 'standard')))).join('')
-      : `<div class="empty-state">Aradığınız kriterlere uygun yayınlanmış kayıt bulunamadı.</div>`;
+    document.getElementById('archiveCountLabel').textContent = isInitialCloudLoading && articles.length === 0 ? 'Yükleniyor…' : `${list.length} onaylı yazı`;
+    document.getElementById('archiveList').innerHTML = isInitialCloudLoading && articles.length === 0
+      ? loadingSkeletonCard() + loadingSkeletonCard()
+      : (list.length
+          ? list.map(a => renderArticleCard(a, a.category === '100 Yıl Önce Bugün' ? 'newspaper' : (a.category === 'Tarihin Dedikodusu' ? 'gossip' : (isFigureItem(a) ? 'figure' : 'standard')))).join('')
+          : `<div class="empty-state">Aradığınız kriterlere uygun yayınlanmış kayıt bulunamadı.</div>`);
   }
 
   function setFiguresRoleFilter(role, btn) {
@@ -1507,10 +1611,12 @@
       return roleMatch && qMatch;
     });
 
-    countEl.textContent = `${list.length} şahsiyet`;
-    listEl.innerHTML = list.length
-      ? list.map(a => renderArticleCard(a, 'figure')).join('')
-      : `<div class="empty-state"><div style="font-size:30px; margin-bottom:6px;">👑</div><strong style="display:block; margin-bottom:4px;">Bu filtrede henüz yayınlanmış şahsiyet yok</strong><p style="font-size:12.5px; margin:0;">Yeni şahsiyet paketleri eklendikçe Osmanlı padişahları ve Türk tarihinin iz bırakan isimleri burada yer alacak.</p></div>`;
+    countEl.textContent = isInitialCloudLoading && articles.length === 0 ? 'Yükleniyor…' : `${list.length} şahsiyet`;
+    listEl.innerHTML = isInitialCloudLoading && articles.length === 0
+      ? loadingSkeletonCard() + loadingSkeletonCard()
+      : (list.length
+          ? list.map(a => renderArticleCard(a, 'figure')).join('')
+          : `<div class="empty-state"><div style="font-size:30px; margin-bottom:6px;">👑</div><strong style="display:block; margin-bottom:4px;">Bu filtrede henüz yayınlanmış şahsiyet yok</strong><p style="font-size:12.5px; margin:0;">Yeni şahsiyet paketleri eklendikçe Osmanlı padişahları ve Türk tarihinin iz bırakan isimleri burada yer alacak.</p></div>`);
   }
 
   function openArticleModal(id) {
@@ -2558,11 +2664,23 @@
 
   // BAŞLATMA
   loadLocalFavorites();
+  loadCachedArticles();
   initTodayDate();
   updateConnectionIndicators();
   updateRoleUI();
   renderHome();
   renderFigures();
+
+  // Güvenlik ağı: Firebase betiği çok gecikir veya engellenirse eski örnek yazılara zarifçe dön
+  setTimeout(() => {
+    if (isInitialCloudLoading && !firebaseConfigured && articles.length === 0) {
+      articles = JSON.parse(JSON.stringify(DEFAULT_ARTICLES));
+      isInitialCloudLoading = false;
+      renderHome();
+      renderArchive();
+      renderFigures();
+    }
+  }, 4500);
 
   // Gizli sahip erişimi: URL #editor veya ?editor=1 ile doğrudan giriş ekranını açar
   (function checkDiscreetEditorEntry() {
