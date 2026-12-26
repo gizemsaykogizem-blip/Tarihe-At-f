@@ -319,22 +319,53 @@
 
     .source-mini {
       font-size: 11px; color: var(--brown-400); font-style: italic;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 65%;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;
     }
 
-    .card-actions { display: flex; align-items: center; gap: 6px; }
+    .card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .btn-icon {
       width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-hairline);
       background: var(--cream); color: var(--brown-600); display: inline-flex;
       align-items: center; justify-content: center; cursor: pointer; font-size: 15px;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
+    .btn-icon:active { transform: scale(0.94); }
+    .btn-icon svg { width: 15px; height: 15px; display: block; }
     .btn-icon.fav-active { background: var(--gold-soft); color: var(--gold-dark); border-color: var(--gold); }
+    .btn-icon.btn-share-icon:hover { background: var(--gold-soft); color: var(--brown-900); border-color: var(--gold); }
 
     .btn-read {
       padding: 6px 12px; border-radius: 999px; background: var(--brown-800);
       color: var(--cream-light); border: none; font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
+
+    .modal-share-bar {
+      display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap;
+    }
+    .btn-share-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 15px; border-radius: 999px; border: 1px solid var(--gold);
+      background: linear-gradient(180deg, #C89B3C 0%, #9E731D 100%);
+      color: #FFFDF8; font-family: var(--font-sans); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: opacity 0.16s ease, transform 0.14s ease;
+    }
+    .btn-share-pill.secondary {
+      background: var(--cream); color: var(--brown-800); border-color: var(--border-hairline);
+    }
+    .btn-share-pill:active { transform: scale(0.97); }
+    .btn-share-pill svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .quiz-share-row {
+      display: flex; justify-content: flex-end; margin-top: 10px;
+    }
+    .btn-quiz-share {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border-hairline);
+      background: var(--cream); color: var(--brown-600);
+      font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-quiz-share:hover { border-color: var(--gold); color: var(--brown-900); background: var(--gold-soft); }
+    .btn-quiz-share svg { width: 13px; height: 13px; }
 
     .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
     .quick-box {
@@ -1238,6 +1269,7 @@
       if (currentFirebaseUser) {
         favorites = await fb.fetchUserFavorites(currentFirebaseUser.uid);
       }
+      openSharedHashIfReady();
     } catch (err) {
       showToast("Firestore verisi alınırken hata oluştu.");
       console.error(err);
@@ -1372,7 +1404,10 @@
         <div class="card-footer">
           <span class="source-mini" title="${escapeHtml(article.sources)}">Kaynak: ${escapeHtml(article.sources)}</span>
           <div class="card-actions">
-            <button class="btn-icon ${isFav ? 'fav-active' : ''}" onclick="toggleFavorite('${article.id}')" aria-label="Favorilere ekle">
+            <button class="btn-icon btn-share-icon" data-share-id="${escapeHtml(article.id)}" onclick="shareArticle(this.getAttribute('data-share-id'))" aria-label="Paylaş" title="Paylaş">
+              ${SHARE_ICON_SVG}
+            </button>
+            <button class="btn-icon ${isFav ? 'fav-active' : ''}" onclick="toggleFavorite('${article.id}')" aria-label="Favorilere ekle" title="Favorilere ekle">
               ${isFav ? '★' : '☆'}
             </button>
             <button class="btn-read" onclick="openArticleModal('${article.id}')">Oku</button>
@@ -1509,11 +1544,22 @@
       ${callout}
       <div class="article-body">${paragraphs}</div>
       <div class="sources-box"><h5>📚 Başvurulan Kaynaklar</h5><p>${escapeHtml(article.sources)}</p></div>
+      <div class="modal-share-bar">
+        <button class="btn-share-pill" data-share-id="${escapeHtml(article.id)}" onclick="shareArticle(this.getAttribute('data-share-id'))">${SHARE_ICON_SVG}<span>Bu İçeriği Paylaş</span></button>
+        <button class="btn-share-pill secondary" data-copy-id="${escapeHtml(article.id)}" onclick="copyArticleLink(this.getAttribute('data-copy-id'))">🔗 Bağlantıyı Kopyala</button>
+      </div>
     `;
     document.getElementById('articleModal').classList.add('open');
   }
 
-  function closeArticleModal() { document.getElementById('articleModal').classList.remove('open'); }
+  function closeArticleModal() {
+    document.getElementById('articleModal').classList.remove('open');
+    try {
+      if (window.location.hash && window.location.hash.startsWith('#icerik=')) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    } catch (e) {}
+  }
   function closeModalOnBackdrop(e) { if (e.target.id === 'articleModal') closeArticleModal(); }
 
   async function toggleFavorite(id, refreshModal = false) {
@@ -1557,12 +1603,12 @@
 
     if (quizIndex >= quizList.length) {
       let rank = quizScore >= Math.ceil(quizList.length * 0.85) ? 'Baş Vakanüvis' : (quizScore >= Math.ceil(quizList.length * 0.5) ? 'Arşiv Müderrisi' : 'Acemi Seyyah');
-      container.innerHTML = `<div class="card" style="text-align:center; padding:24px 16px;"><div style="font-size:40px; margin-bottom:8px;">🏆</div><span class="badge badge-scope">TEST TAMAMLANDI</span><h3 style="font-family:var(--font-serif); font-size:24px; margin:10px 0 6px;">${rank}</h3><p style="font-size:15px; color:var(--brown-600); margin:0 0 16px;">${quizList.length} soruda <strong>${quizScore}</strong> doğru cevap verdiniz.</p><button class="btn-primary" onclick="restartQuiz()">Testi Yeniden Başlat</button></div>`;
+      container.innerHTML = `<div class="card" style="text-align:center; padding:24px 16px;"><div style="font-size:40px; margin-bottom:8px;">🏆</div><span class="badge badge-scope">TEST TAMAMLANDI</span><h3 style="font-family:var(--font-serif); font-size:24px; margin:10px 0 6px;">${rank}</h3><p style="font-size:15px; color:var(--brown-600); margin:0 0 16px;">${quizList.length} soruda <strong>${quizScore}</strong> doğru cevap verdiniz.</p><button class="btn-share-pill" style="width:100%; margin-bottom:10px;" onclick="shareQuizResult(${quizScore}, ${quizList.length}, '${escapeHtml(rank)}')">${SHARE_ICON_SVG}<span>Sonucumu Paylaş</span></button><button class="btn-primary" onclick="restartQuiz()">Testi Yeniden Başlat</button></div>`;
       return;
     }
     const q = quizList[quizIndex];
     const progressPct = (quizIndex / quizList.length) * 100;
-    container.innerHTML = `<div class="quiz-progress"><div class="quiz-progress-bar" style="width:${progressPct}%"></div></div><div class="card"><div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--brown-400); margin-bottom:8px;"><span>SORU ${quizIndex + 1} / ${quizList.length}</span><span>SKOR: ${quizScore}</span></div><h4 style="font-family:var(--font-serif); font-size:18px; line-height:1.35; margin:0 0 14px;">${escapeHtml(q.q)}</h4><div id="quizOptions">${q.options.map((opt, idx) => `<button class="quiz-option" id="qopt-${idx}" onclick="answerQuiz(${idx})">${escapeHtml(opt)}</button>`).join('')}</div><div id="quizFeedback"></div></div>`;
+    container.innerHTML = `<div class="quiz-progress"><div class="quiz-progress-bar" style="width:${progressPct}%"></div></div><div class="card"><div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--brown-400); margin-bottom:8px;"><span>SORU ${quizIndex + 1} / ${quizList.length}</span><span>SKOR: ${quizScore}</span></div><h4 style="font-family:var(--font-serif); font-size:18px; line-height:1.35; margin:0 0 14px;">${escapeHtml(q.q)}</h4><div id="quizOptions">${q.options.map((opt, idx) => `<button class="quiz-option" id="qopt-${idx}" onclick="answerQuiz(${idx})">${escapeHtml(opt)}</button>`).join('')}</div><div id="quizFeedback"></div><div class="quiz-share-row"><button class="btn-quiz-share" onclick="shareCurrentQuiz()">${SHARE_ICON_SVG}<span>Bu Soruyu Paylaş</span></button></div></div>`;
   }
 
   function answerQuiz(selectedIdx) {
@@ -2383,6 +2429,133 @@
     return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
 
+  // PAYLAŞMA VE DOĞRUDAN İÇERİK BAĞLANTILARI
+  const SHARE_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>`;
+  let __sharedHashHandled = false;
+
+  function getSiteBaseUrl() {
+    try {
+      const host = window.location.hostname || '';
+      if (host.includes('github.io')) {
+        return 'https://gizemsaykogizem-blip.github.io/Tarihe-At-f/';
+      }
+      if (window.location.origin && window.location.origin !== 'null') {
+        return window.location.origin + window.location.pathname;
+      }
+    } catch (e) {}
+    return 'https://gizemsaykogizem-blip.github.io/Tarihe-At-f/';
+  }
+
+  function getArticleShareUrl(id) {
+    return `${getSiteBaseUrl()}#icerik=${encodeURIComponent(id)}`;
+  }
+
+  async function copyTextFallback(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function triggerNativeShare({ title, text, url, copiedMsg }) {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const combined = `${text}\n${url}`;
+    const ok = await copyTextFallback(combined);
+    showToast(ok ? (copiedMsg || 'Bağlantı kopyalandı! İstediğin yerde paylaşabilirsin.') : 'Paylaşım kopyalanamadı.');
+  }
+
+  function shareArticle(id) {
+    const article = articles.find(a => a.id === id);
+    if (!article) return;
+    const url = getArticleShareUrl(article.id);
+    const label = isFigureItem(article) ? 'Tarihî Şahsiyet' : 'Tarihe Atıf';
+    const text = `📜 ${article.title}\n\n${article.summary || ''}\n\n${label} — Tarihe Atıf’ta oku:`;
+    triggerNativeShare({
+      title: article.title,
+      text,
+      url,
+      copiedMsg: 'Yazı ve bağlantısı kopyalandı!'
+    });
+  }
+
+  async function copyArticleLink(id) {
+    const article = articles.find(a => a.id === id);
+    if (!article) return;
+    const url = getArticleShareUrl(article.id);
+    const ok = await copyTextFallback(url);
+    showToast(ok ? 'Bağlantı kopyalandı 🔗' : 'Bağlantı kopyalanamadı.');
+  }
+
+  function shareCurrentQuiz() {
+    const quizList = getActiveQuizQuestions();
+    const q = quizList[quizIndex];
+    if (!q) return;
+    const letters = ['A', 'B', 'C', 'D'];
+    const opts = q.options.map((opt, idx) => `${letters[idx]}) ${opt}`).join('\n');
+    const url = `${getSiteBaseUrl()}#test`;
+    const text = `🏛️ Günün Tarih Sorusu — Tarihe Atıf\n\n${q.q}\n${opts}\n\nCevabını test et:`;
+    triggerNativeShare({
+      title: 'Tarihe Atıf — Tarih Sorusu',
+      text,
+      url,
+      copiedMsg: 'Soru ve bağlantısı kopyalandı!'
+    });
+  }
+
+  function shareQuizResult(score, total, rank) {
+    const url = `${getSiteBaseUrl()}#test`;
+    const text = `🏆 Tarihe Atıf Tarih Testi’nde ${total} soruda ${score} doğru yaparak “${rank}” unvanını aldım!\n\nSen de kendini dene:`;
+    triggerNativeShare({
+      title: 'Tarihe Atıf — Test Sonucum',
+      text,
+      url,
+      copiedMsg: 'Sonucun ve bağlantısı kopyalandı!'
+    });
+  }
+
+  function openSharedHashIfReady() {
+    if (__sharedHashHandled) return;
+    try {
+      const hash = window.location.hash || '';
+      if (hash === '#test') {
+        __sharedHashHandled = true;
+        switchTab('quiz');
+        return;
+      }
+      if (hash.startsWith('#icerik=')) {
+        const targetId = decodeURIComponent(hash.slice('#icerik='.length));
+        const found = articles.find(a => a.id === targetId);
+        if (found && (found.status === 'published' || hasEditorWorkspaceAccess())) {
+          __sharedHashHandled = true;
+          openArticleModal(found.id);
+        }
+      }
+    } catch (e) {}
+  }
+
   // BAŞLATMA
   loadLocalFavorites();
   initTodayDate();
@@ -2397,9 +2570,15 @@
       const params = new URLSearchParams(window.location.search || '');
       if (window.location.hash === '#editor' || params.get('editor') === '1') {
         switchTab('editor');
+        return;
       }
+      openSharedHashIfReady();
     } catch (e) {}
   })();
+  window.addEventListener('hashchange', () => {
+    __sharedHashHandled = false;
+    openSharedHashIfReady();
+  });
 </script>
 </body>
 </html>
