@@ -752,6 +752,104 @@
       color: var(--brown-600);
       font-style: italic;
     }
+
+    /* ÖZEL DOSYALAR / UZUN MAKALELER VİTRİNİ */
+    .dossier-card {
+      display: block;
+      text-decoration: none;
+      background: #3B181C;
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin: 6px 0 18px;
+      box-shadow: 0 8px 22px rgba(36, 23, 17, 0.16);
+      transition: transform 0.16s ease;
+    }
+    .dossier-card:active { transform: scale(0.99); }
+    .dossier-media {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #241013;
+      overflow: hidden;
+    }
+    .dossier-media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .dossier-body {
+      padding: 14px 15px 15px;
+      color: #F6F1E7;
+    }
+    .dossier-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #D4AF56;
+      margin: 0 0 6px;
+    }
+    .dossier-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.24;
+      font-weight: 800;
+      color: #F6F1E7;
+      margin: 0 0 6px;
+    }
+    .dossier-excerpt {
+      font-size: 12.6px;
+      line-height: 1.52;
+      color: rgba(246, 241, 231, 0.86);
+      margin: 0 0 11px;
+    }
+    .dossier-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #D4AF56;
+      padding-top: 9px;
+      border-top: 1px solid rgba(212, 175, 86, 0.28);
+    }
+    .dossier-mini {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      background: #3B181C;
+      color: #F6F1E7;
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      margin-bottom: 12px;
+    }
+    .dossier-mini img {
+      width: 68px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .dossier-mini-eyebrow {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #D4AF56;
+      display: block;
+    }
+    .dossier-mini-title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 1.25;
+      color: #F6F1E7;
+      font-weight: 700;
+      display: block;
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body>
@@ -822,6 +920,25 @@
       <div id="homeTodayList"></div>
 
       <div class="section-header">
+        <h3 class="section-title">📚 Özel Dosya &amp; Makale</h3>
+        <a class="section-link" href="./makale-insanlik-tarihi.html" style="text-decoration:none;">Oku →</a>
+      </div>
+      <a class="dossier-card" href="./makale-insanlik-tarihi.html">
+        <div class="dossier-media">
+          <img src="./makale-05-gobeklitepe.jpg" alt="Göbeklitepe’nin T biçimli sütunları — İnsanlık Tarihi özel dosya kapağı" loading="lazy" />
+        </div>
+        <div class="dossier-body">
+          <p class="dossier-eyebrow">Uzun Okuma · 6 Özel İllüstrasyon · 8 dk</p>
+          <h4 class="dossier-title">İnsanlık Tarihi: İlk İnsanların Uzun Yürüyüşü</h4>
+          <p class="dossier-excerpt">Ateşin etrafında kurulan ilk meclisten mağara sanatına, Göbeklitepe’nin dev dikilitaşlarından ilk kil tabletlere uzanan kaynaklı ve görselli bir yolculuk.</p>
+          <div class="dossier-meta">
+            <span>Tam Ekran Dergi Modunda Oku</span>
+            <span>Başla →</span>
+          </div>
+        </div>
+      </a>
+
+      <div class="section-header">
         <h3 class="section-title">🗞️ 100 Yıl Önce Bugün</h3>
         <button class="section-link" onclick="openArchiveCategory('100 Yıl Önce Bugün')">Arşiv →</button>
       </div>
@@ -865,6 +982,14 @@
         <h3 class="section-title">📚 Tarih Arşivi</h3>
         <span style="font-size:11px; color:var(--brown-600);" id="archiveCountLabel">0 yazı</span>
       </div>
+
+      <a class="dossier-mini" href="./makale-insanlik-tarihi.html">
+        <img src="./makale-05-gobeklitepe.jpg" alt="İnsanlık Tarihi Özel Dosyası" loading="lazy" />
+        <div>
+          <span class="dossier-mini-eyebrow">Özel Dosya · 8 dk okuma</span>
+          <span class="dossier-mini-title">İnsanlık Tarihi: İlk İnsanların Uzun Yürüyüşü →</span>
+        </div>
+      </a>
 
       <div class="form-group">
         <input type="search" id="archiveSearchInput" class="input-field" placeholder="Başlık, yıl, kişi veya kaynak ara..." oninput="renderArchive()" />
